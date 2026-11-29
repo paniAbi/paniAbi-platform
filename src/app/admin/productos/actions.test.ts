@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   create: vi.fn(),
   findMany: vi.fn(),
+  update: vi.fn(),
   revalidatePath: vi.fn(),
 }));
 
@@ -12,11 +13,11 @@ vi.mock("@/lib/auth/session", () => ({
   getCurrentUser: mocks.getCurrentUser,
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { product: { create: mocks.create, findMany: mocks.findMany } },
+  prisma: { product: { create: mocks.create, findMany: mocks.findMany, update: mocks.update } },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 
-import { createProduct } from "@/app/admin/productos/actions";
+import { createProduct, updateProduct } from "@/app/admin/productos/actions";
 
 const product = {
   name: "TEST - Budín de prueba",
@@ -89,5 +90,30 @@ describe("createProduct", () => {
       message: `Ya hay un producto con ese nombre en ${label}. Elegí otro nombre o buscá el que ya cargaste.`,
     });
     expect(mocks.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("updateProduct", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getCurrentUser.mockResolvedValue({ id: "u1" });
+    mocks.update.mockResolvedValue({ id: "product-1" });
+    mocks.findMany.mockResolvedValue([]);
+  });
+
+  it("saves the name and price for the selected product without changing its other information", async () => {
+    await expect(updateProduct("product-1", { name: "Budín de limón", pricePesos: 1250.5 })).resolves.toEqual({ success: true });
+    expect(mocks.update).toHaveBeenCalledWith({
+      where: { id: "product-1" },
+      data: { name: "Budín de limón", normalizedName: "budin de limon", priceCents: 125050 },
+    });
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/productos");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("does not save if the user is not signed in", async () => {
+    mocks.getCurrentUser.mockResolvedValue(null);
+    expect((await updateProduct("product-1", { name: "Budín", pricePesos: 800 })).success).toBe(false);
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 });

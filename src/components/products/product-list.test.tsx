@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { ProductList } from "@/components/products/product-list";
+
+vi.mock("@/app/admin/productos/actions", () => ({ updateProduct: vi.fn() }));
 
 describe("ProductList", () => {
   it("renders the products it receives with prices in pesos", () => {
@@ -39,5 +41,12 @@ describe("ProductList", () => {
     expect(
       screen.queryByRole("list", { name: "Productos" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("lets Abril open a product and see its current name and price for editing", () => {
+    render(<ProductList products={[{ id: "p1", name: "Budín de limón", priceCents: 125050 }]} categories={[]} currentCategoryId={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Editar Budín de limón" }));
+    expect(screen.getByLabelText("Nombre del producto")).toHaveValue("Budín de limón");
+    expect(screen.getByLabelText("Precio en pesos")).toHaveValue(1250.5);
   });
 });

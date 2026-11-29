@@ -1,6 +1,7 @@
 import { PackageOpen } from "lucide-react";
 import type { CategoryListItem } from "@/components/products/category-list";
 import { ProductCategoryChange } from "@/components/products/product-category-change";
+import { ProductEdit } from "@/components/products/product-edit";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatPesos } from "@/lib/format-money";
 
@@ -51,11 +52,11 @@ export function ProductList({
                   {product.name}
                 </h2>
                 {categories && currentCategoryId !== undefined && (
-                  <ProductCategoryChange
+                  <><ProductCategoryChange
                     productId={product.id}
                     currentCategoryId={currentCategoryId}
                     categories={categories}
-                  />
+                  /><ProductEdit product={product} /></>
                 )}
               </div>
               <p className="text-ink shrink-0 font-medium tabular-nums">
