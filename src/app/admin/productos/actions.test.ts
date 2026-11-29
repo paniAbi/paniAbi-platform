@@ -116,4 +116,20 @@ describe("updateProduct", () => {
     expect((await updateProduct("product-1", { name: "Budín", pricePesos: 800 })).success).toBe(false);
     expect(mocks.update).not.toHaveBeenCalled();
   });
+
+  it.each([[{ name: "Budines" }, "Budines"], [null, "Sin categoría"]])(
+    "warns where an existing product is found", async (category, label) => {
+      mocks.findMany.mockResolvedValue([{ id: "other", name: "Budín de limón", category }]);
+      await expect(updateProduct("product-1", { name: "budin-de-limon", pricePesos: 800 })).resolves.toEqual({
+        success: false, field: "name",
+        message: `Ya hay un producto con ese nombre en ${label}. Elegí otro nombre o buscá el que ya cargaste.`,
+      });
+      expect(mocks.update).not.toHaveBeenCalled();
+    },
+  );
+
+  it("allows correcting the name of the same product", async () => {
+    mocks.findMany.mockResolvedValue([{ id: "product-1", name: "budin", category: null }]);
+    expect((await updateProduct("product-1", { name: "Budín", pricePesos: 800 })).success).toBe(true);
+  });
 });

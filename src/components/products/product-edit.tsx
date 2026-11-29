@@ -13,7 +13,7 @@ import type { ProductListItem } from "@/components/products/product-list";
 export function ProductEdit({ product }: { product: ProductListItem }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ProductFormValues>({
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
     defaultValues: { name: product.name, pricePesos: product.priceCents / 100 },
   });
@@ -21,6 +21,10 @@ export function ProductEdit({ product }: { product: ProductListItem }) {
   async function onSubmit(values: ProductFormValues) {
     setMessage("");
     const result = await updateProduct(product.id, values);
+    if (!result.success && result.field === "name") {
+      setError("name", { type: "server", message: result.message });
+      return;
+    }
     setMessage(result.success ? "Producto actualizado." : result.message);
     if (result.success) setOpen(false);
   }
@@ -38,12 +42,12 @@ export function ProductEdit({ product }: { product: ProductListItem }) {
           <div>
             <Label htmlFor={nameId}>Nombre del producto</Label>
             <Input id={nameId} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? `${nameId}-error` : undefined} {...register("name")} />
-            {errors.name && <p id={`${nameId}-error`} className="text-destructive text-sm">{errors.name.message}</p>}
+            {errors.name && <p id={`${nameId}-error`} aria-live="polite" className="text-destructive text-sm">{errors.name.message}</p>}
           </div>
           <div>
             <Label htmlFor={priceId}>Precio en pesos</Label>
             <Input id={priceId} type="number" min="0.01" step="0.01" aria-invalid={Boolean(errors.pricePesos)} aria-describedby={errors.pricePesos ? `${priceId}-error` : undefined} {...register("pricePesos", { valueAsNumber: true })} />
-            {errors.pricePesos && <p id={`${priceId}-error`} className="text-destructive text-sm">{errors.pricePesos.message}</p>}
+            {errors.pricePesos && <p id={`${priceId}-error`} aria-live="polite" className="text-destructive text-sm">{errors.pricePesos.message}</p>}
           </div>
           <Button type="submit" size="sm" disabled={isSubmitting}>Guardar cambios</Button>
         </form>
