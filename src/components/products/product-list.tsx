@@ -48,7 +48,7 @@ export function ProductList({
           <Card className="border-line-row rounded-none border-0 border-b bg-transparent py-0 shadow-none last:border-b-0">
             <CardContent className="flex min-h-20 items-center justify-between gap-4 px-3 py-4 sm:px-5">
               <div className="min-w-0">
-                <h2 className="text-ink truncate font-medium">
+                <h2 className="text-ink break-words font-medium">
                   {product.name}
                 </h2>
                 {categories && currentCategoryId !== undefined && (
