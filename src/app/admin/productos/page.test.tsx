@@ -24,6 +24,9 @@ vi.mock("@/app/admin/productos/category-actions", () => ({
 vi.mock("@/app/admin/productos/product-category-actions", () => ({
   changeProductCategory: vi.fn(),
 }));
+vi.mock("@/app/admin/productos/product-availability-actions", () => ({
+  setProductAvailability: vi.fn(),
+}));
 
 import ProductsPage from "@/app/admin/productos/page";
 

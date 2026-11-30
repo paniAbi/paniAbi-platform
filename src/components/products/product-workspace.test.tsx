@@ -20,6 +20,10 @@ vi.mock("@/app/admin/productos/product-category-actions", () => ({
   changeProductCategory: mocks.changeProductCategory,
 }));
 
+vi.mock("@/app/admin/productos/product-availability-actions", () => ({
+  setProductAvailability: vi.fn(),
+}));
+
 afterEach(() => vi.clearAllMocks());
 
 describe("ProductWorkspace", () => {
@@ -47,7 +51,12 @@ describe("ProductWorkspace", () => {
             id: "c123456789012345678901234",
             name: "Budines",
             products: [
-              { id: "budin-1", name: "Budín de limón", priceCents: 85000, isActive: true },
+              {
+                id: "budin-1",
+                name: "Budín de limón",
+                priceCents: 85000,
+                isActive: true,
+              },
             ],
           },
         ]}

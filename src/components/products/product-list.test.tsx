@@ -1,8 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ProductList } from "@/components/products/product-list";
 
 vi.mock("@/app/admin/productos/actions", () => ({ updateProduct: vi.fn() }));
+vi.mock("@/app/admin/productos/product-availability-actions", () => ({
+  setProductAvailability: vi.fn(),
+}));
 
 describe("ProductList", () => {
   it("renders the products it receives with prices in pesos", () => {
@@ -170,5 +173,35 @@ describe("ProductList", () => {
     expect(
       screen.queryByRole("button", { name: /borrar|eliminar/i }),
     ).not.toBeInTheDocument();
+  });
+
+  it("lets Abril switch each product's availability from the list", () => {
+    render(
+      <ProductList
+        products={[
+          { id: "p1", name: "Budín", priceCents: 85000, isActive: true },
+          {
+            id: "p2",
+            name: "Chocotorta",
+            priceCents: 3500000,
+            isActive: false,
+          },
+        ]}
+        categories={[]}
+        currentCategoryId={null}
+      />,
+    );
+
+    const [available, unavailable] = screen.getAllByRole("listitem");
+    expect(
+      within(available).getByRole("button", {
+        name: "Marcar como no disponible",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(unavailable).getByRole("button", {
+        name: "Marcar como disponible",
+      }),
+    ).toBeInTheDocument();
   });
 });
