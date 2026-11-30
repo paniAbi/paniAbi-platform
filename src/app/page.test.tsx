@@ -14,9 +14,19 @@ vi.mock("@/lib/prisma", () => ({
 
 import HomePage, { metadata } from "@/app/page";
 
-const budin = { id: "p1", name: "Budín de limón", priceCents: 85000 };
-const chocotorta = { id: "p2", name: "Chocotorta", priceCents: 3500000 };
-const scone = { id: "p3", name: "Scone", priceCents: 380000 };
+const budin = {
+  id: "p1",
+  name: "Budín de limón",
+  priceCents: 85000,
+  isActive: true,
+};
+const chocotorta = {
+  id: "p2",
+  name: "Chocotorta",
+  priceCents: 3500000,
+  isActive: true,
+};
+const scone = { id: "p3", name: "Scone", priceCents: 380000, isActive: true };
 
 // "Budín de limón$ 850": Intl separates the price with a no-break space.
 function productsIn(listName: string) {
@@ -87,21 +97,55 @@ describe("HomePage (public view)", () => {
     ).toBeInTheDocument();
   });
 
-  it("asks only for what customers may see", async () => {
+  it("asks only for what customers may see, available or not", async () => {
     await HomePage();
 
     const visible = {
       orderBy: { name: "asc" },
-      select: { id: true, name: true, priceCents: true },
+      select: { id: true, name: true, priceCents: true, isActive: true },
     };
     expect(mocks.findProducts).toHaveBeenCalledWith({
-      where: { isActive: true, categoryId: null },
+      where: { categoryId: null },
       ...visible,
     });
-    expect(mocks.findCategories.mock.calls[0][0].select.products).toEqual({
-      where: { isActive: true },
-      ...visible,
-    });
+    expect(mocks.findCategories.mock.calls[0][0].select.products).toEqual(
+      visible,
+    );
+  });
+
+  it("shows unavailable products with their price and the mark", async () => {
+    mocks.findCategories.mockResolvedValue([
+      {
+        id: "c1",
+        name: "Tortas",
+        products: [{ ...chocotorta, isActive: false }],
+      },
+      { id: "c2", name: "Budines", products: [budin] },
+    ]);
+    mocks.findProducts.mockResolvedValue([{ ...scone, isActive: false }]);
+    render(await HomePage());
+
+    // A group whose products are all unavailable is still shown.
+    expect(productsIn("Tortas")).toEqual(["ChocotortaNo disponible$ 35.000"]);
+    expect(productsIn("Otros productos")).toEqual([
+      "SconeNo disponible$ 3.800",
+    ]);
+    // Available products carry no mark.
+    expect(productsIn("Budines")).toEqual(["Budín de limón$ 850"]);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("keeps the mark and the price next to a very long name", async () => {
+    const longName =
+      "TEST - Torta de chocolate con dulce de leche, merengue italiano y frutos rojos";
+    mocks.findProducts.mockResolvedValue([
+      { id: "p4", name: longName, priceCents: 900000, isActive: false },
+    ]);
+    render(await HomePage());
+
+    expect(productsIn("Otros productos")).toEqual([
+      `${longName}No disponible$ 9.000`,
+    ]);
   });
 
   it("names the tab after the bakery", () => {
