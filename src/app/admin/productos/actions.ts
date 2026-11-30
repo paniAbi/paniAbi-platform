@@ -75,3 +75,56 @@ export async function createProduct(
   revalidatePath("/");
   return { success: true };
 }
+
+export async function updateProduct(
+  productId: string,
+  values: ProductFormValues,
+): Promise<CreateProductResult> {
+  if (!(await getCurrentUser())) {
+    return { success: false, message: "Tenés que entrar para guardar cambios." };
+  }
+  const parsed = productFormSchema.safeParse(values);
+  if (!parsed.success || !productId) {
+    return { success: false, message: "Revisá los datos del producto y probá de nuevo." };
+  }
+  const normalizedName = normalizeCategoryName(parsed.data.name);
+  async function findDuplicate() {
+    const products = await prisma.product.findMany({
+      select: { id: true, name: true, category: { select: { name: true } } },
+      orderBy: { createdAt: "asc" },
+    });
+    return products.find((product) => product.id !== productId && normalizeCategoryName(product.name) === normalizedName);
+  }
+  function duplicateResult(categoryName: string | undefined) {
+    return {
+      success: false as const,
+      field: "name" as const,
+      message: `Ya hay un producto con ese nombre en ${categoryName ?? "Sin categoría"}. Elegí otro nombre o buscá el que ya cargaste.`,
+    };
+  }
+  try {
+    const duplicate = await findDuplicate();
+    if (duplicate) return duplicateResult(duplicate.category?.name);
+    await prisma.product.update({
+      where: { id: productId },
+      data: {
+        name: parsed.data.name,
+        normalizedName,
+        priceCents: Math.round(parsed.data.pricePesos * 100),
+      },
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      try {
+        const duplicate = await findDuplicate();
+        if (duplicate) return duplicateResult(duplicate.category?.name);
+      } catch {
+        // Fall back to the generic save error if the lookup also fails.
+      }
+    }
+    return { success: false, message: "No se pudo guardar el producto. Probá de nuevo." };
+  }
+  revalidatePath("/admin/productos");
+  revalidatePath("/");
+  return { success: true };
+}

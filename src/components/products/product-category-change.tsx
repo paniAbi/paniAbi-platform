@@ -73,7 +73,7 @@ export function ProductCategoryChange({
           )}
         </select>
       </div>
-      <Button type="submit" size="sm" disabled={!categoryId || isSaving}>
+      <Button type="submit" size="sm" data-leaves-product-edit disabled={!categoryId || isSaving}>
         Confirmar cambio
       </Button>
       <p aria-live="polite" className="text-status text-sm">

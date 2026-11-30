@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export function LogoutButton() {
   return (
     <form action={logout}>
-      <Button type="submit" variant="ghost" size="sm" className="text-subtle">
+      <Button type="submit" variant="ghost" size="sm" className="text-subtle" data-leaves-product-edit>
         <LogOut aria-hidden="true" />
         Salir
       </Button>
