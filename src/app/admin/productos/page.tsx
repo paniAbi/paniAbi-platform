@@ -7,6 +7,13 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+// Unavailable products stay in Abril's list, marked, so she can switch them
+// back on.
+const listedProduct = {
+  orderBy: { name: "asc" },
+  select: { id: true, name: true, priceCents: true, isActive: true },
+} as const;
+
 export default async function ProductsPage() {
   await requireUser();
 
@@ -16,17 +23,12 @@ export default async function ProductsPage() {
       select: {
         id: true,
         name: true,
-        products: {
-          where: { isActive: true },
-          orderBy: { name: "asc" },
-          select: { id: true, name: true, priceCents: true },
-        },
+        products: listedProduct,
       },
     }),
     prisma.product.findMany({
-      where: { isActive: true, categoryId: null },
-      orderBy: { name: "asc" },
-      select: { id: true, name: true, priceCents: true },
+      where: { categoryId: null },
+      ...listedProduct,
     }),
   ]);
 

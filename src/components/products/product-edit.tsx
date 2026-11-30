@@ -11,7 +11,11 @@ import { productFormSchema, type ProductFormValues } from "@/lib/product-schema"
 import type { ProductListItem } from "@/components/products/product-list";
 import { formatPesos } from "@/lib/format-money";
 
-export function ProductEdit({ product }: { product: ProductListItem }) {
+export function ProductEdit({
+  product,
+}: {
+  product: Pick<ProductListItem, "id" | "name" | "priceCents">;
+}) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [pendingValues, setPendingValues] = useState<ProductFormValues | null>(null);

@@ -33,8 +33,34 @@ describe("ProductsPage", () => {
     mocks.requireUser.mockResolvedValue({ id: "u1", username: "abril" });
     mocks.findCategories.mockResolvedValue([]);
     mocks.findProducts.mockResolvedValue([
-      { id: "p1", name: "Lemon loaf", priceCents: 80000 },
+      { id: "p1", name: "Lemon loaf", priceCents: 80000, isActive: true },
     ]);
+  });
+
+  it("lists unavailable products too, so Abril can see and change them", async () => {
+    mocks.findProducts.mockResolvedValue([
+      {
+        id: "p2",
+        name: "TEST - Chocotorta",
+        priceCents: 3500000,
+        isActive: false,
+      },
+    ]);
+    render(await ProductsPage());
+
+    const product = {
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, priceCents: true, isActive: true },
+    };
+    expect(mocks.findProducts).toHaveBeenCalledWith({
+      where: { categoryId: null },
+      ...product,
+    });
+    expect(mocks.findCategories.mock.calls[0][0].select.products).toEqual(
+      product,
+    );
+    expect(screen.getByText("TEST - Chocotorta")).toBeInTheDocument();
+    expect(screen.getByText("No disponible")).toBeInTheDocument();
   });
 
   it("sends anyone who is not logged in to the login screen, before reading anything", async () => {

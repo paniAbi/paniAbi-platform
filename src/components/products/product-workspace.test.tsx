@@ -47,7 +47,7 @@ describe("ProductWorkspace", () => {
             id: "c123456789012345678901234",
             name: "Budines",
             products: [
-              { id: "budin-1", name: "Budín de limón", priceCents: 85000 },
+              { id: "budin-1", name: "Budín de limón", priceCents: 85000, isActive: true },
             ],
           },
         ]}

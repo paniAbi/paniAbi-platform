@@ -22,6 +22,13 @@ const products = [
     categoryName: "Postres",
   },
   { name: "Olive Oil Orange Cake", priceCents: 840000, categoryName: "Tortas" },
+  // Unavailable, so every computer has one to see the "No disponible" mark.
+  {
+    name: "Pumpkin Spice Loaf",
+    priceCents: 610000,
+    categoryName: "Budines",
+    isActive: false,
+  },
 ];
 
 // Invented test account for local databases only. Its password is public
@@ -57,17 +64,22 @@ async function main() {
   }
 
   for (const product of products) {
-    const { categoryName, ...productData } = product;
+    const { categoryName, isActive = true, ...productData } = product;
     const categoryId = categoryName ? categoryIds.get(categoryName) : null;
 
     await prisma.product.upsert({
       where: { name: productData.name },
       update: {
         priceCents: productData.priceCents,
-        isActive: true,
+        isActive,
         categoryId,
       },
-      create: { ...productData, categoryId, normalizedName: normalizeCategoryName(productData.name) },
+      create: {
+        ...productData,
+        isActive,
+        categoryId,
+        normalizedName: normalizeCategoryName(productData.name),
+      },
     });
   }
 
