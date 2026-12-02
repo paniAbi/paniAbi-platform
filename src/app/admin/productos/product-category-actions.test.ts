@@ -68,4 +68,24 @@ describe("changeProductCategory", () => {
       data: { categoryId: "c234567890123456789012345" },
     });
   });
+
+  it("keeps an unavailable product unavailable when it changes category", async () => {
+    mocks.productFindUnique.mockResolvedValue({
+      id: "c123456789012345678901234",
+      isActive: false,
+    });
+    mocks.productUpdate.mockResolvedValue({});
+
+    await expect(
+      changeProductCategory({
+        productId: "c123456789012345678901234",
+        categoryId: null,
+      }),
+    ).resolves.toEqual({ success: true });
+
+    expect(mocks.productUpdate).toHaveBeenCalledTimes(1);
+    expect(mocks.productUpdate.mock.calls[0][0].data).not.toHaveProperty(
+      "isActive",
+    );
+  });
 });

@@ -1,3 +1,4 @@
+import { UnavailableMark } from "@/components/products/unavailable-mark";
 import { sortCategoriesByName } from "@/lib/category-order";
 import { formatPesos } from "@/lib/format-money";
 import { prisma } from "@/lib/prisma";
@@ -6,10 +7,11 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "paniAbi" };
 
-// Only what customers may see.
+// Only what customers may see. Unavailable products are shown too, marked
+// "No disponible" (Mauricio's decision, 16/11/2026).
 const visibleProduct = {
   orderBy: { name: "asc" },
-  select: { id: true, name: true, priceCents: true },
+  select: { id: true, name: true, priceCents: true, isActive: true },
 } as const;
 
 // The public view for customers: read-only, no login. A minimal list for now;
@@ -20,11 +22,11 @@ export default async function HomePage() {
       select: {
         id: true,
         name: true,
-        products: { where: { isActive: true }, ...visibleProduct },
+        products: visibleProduct,
       },
     }),
     prisma.product.findMany({
-      where: { isActive: true, categoryId: null },
+      where: { categoryId: null },
       ...visibleProduct,
     }),
   ]);
@@ -68,12 +70,17 @@ export default async function HomePage() {
               {group.products.map((product) => (
                 <li
                   key={product.id}
-                  className="text-ink flex items-baseline justify-between gap-4 py-4"
+                  className={`flex items-baseline justify-between gap-4 py-4 ${product.isActive ? "text-ink" : "text-quiet"}`}
                 >
                   <span className="min-w-0 truncate font-medium">
                     {product.name}
                   </span>
-                  <span className="shrink-0 font-medium tabular-nums">
+                  {!product.isActive && (
+                    <span className="shrink-0">
+                      <UnavailableMark />
+                    </span>
+                  )}
+                  <span className="ml-auto shrink-0 font-medium tabular-nums">
                     {formatPesos(product.priceCents)}
                   </span>
                 </li>
