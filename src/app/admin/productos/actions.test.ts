@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { Prisma } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -57,6 +58,18 @@ describe("createProduct", () => {
     });
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/productos");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("creates new products as available", async () => {
+    await createProduct(product);
+
+    // The action leaves availability to the database, whose default is
+    // "available".
+    expect(mocks.create.mock.calls[0][0].data).not.toHaveProperty("isActive");
+    const isActive = Prisma.dmmf.datamodel.models
+      .find((model) => model.name === "Product")
+      ?.fields.find((field) => field.name === "isActive");
+    expect(isActive?.default).toBe(true);
   });
 
   it("answers in Spanish when the data arrives wrong", async () => {
