@@ -13,6 +13,7 @@ Tarjeta de Trello: https://trello.com/c/BexYaLP8
 | Situación | Qué ve o puede hacer Abril |
 | --------- | -------------------------- |
 | Entra a las listas generales | Ve las listas en orden alfabético, inicialmente cerradas. Puede abrir varias a la vez y volver a cerrarlas tocando sus nombres. |
+| Todavía no hay listas | Ve un mensaje que le indica que todavía no hay listas y cómo crear la primera. |
 | Abre “Rellenos” | Ve sus opciones una debajo de otra y en orden alfabético. Las acciones para agregar, editar y borrar se distinguen claramente. |
 | Crea una lista vacía | La lista se guarda. Al abrirla, ve que todavía no tiene opciones y cómo agregar la primera. |
 | Agrega opciones a una lista | Puede guardar nombres como “Dulce de leche”, “12” y “Chocolate 70%”. Las opciones quedan dentro de la lista elegida. |
@@ -21,6 +22,7 @@ Tarjeta de Trello: https://trello.com/c/BexYaLP8
 | Intenta repetir una lista o una opción dentro de la misma lista | Ve un aviso y no se guarda el duplicado. Se ignoran mayúsculas, tildes, signos y espacios de más: “Chocolate 70%” y “Chocolate 70” cuentan como iguales. |
 | Repite “Dulce de leche” en “Rellenos” y en “Toppings” | Puede guardarlo en ambas porque son listas distintas. |
 | Deja un nombre vacío o escribe solo espacios o signos | Ve un aviso claro y conserva lo escrito para corregirlo. Los números solos y los signos acompañados de letras o números se permiten. |
+| Escribe un nombre de lista u opción de más de 50 caracteres | Ve un aviso y no se guarda; conserva lo escrito para poder acortarlo. Un nombre de hasta 50 caracteres se puede guardar. |
 | Quiere borrar una opción | Ve qué opción se borrará definitivamente y puede cancelar o confirmar. |
 | Quiere borrar una lista | Se le advierte que se borrarán definitivamente la lista y todas sus opciones; puede cancelar o confirmar. |
 | Vuelve a abrir la administración | Encuentra las listas y opciones guardadas con sus cambios. |
@@ -34,6 +36,7 @@ Se agrega un lugar para administrar listas generales y sus opciones. En esta tar
 ## 4. Qué vamos a probar
 
 - [ ] Crear una lista vacía, volver a abrirla y agregarle opciones después.
+- [ ] Cuando todavía no hay listas, mostrar un mensaje que explique cómo crear la primera.
 - [ ] Mostrar listas y opciones por orden alfabético, inicialmente cerradas, y permitir abrir y cerrar varias listas a la vez.
 - [ ] Crear opciones en la lista elegida y mantenerlas al recargar o volver a abrir la administración.
 - [ ] Renombrar una lista conservando sus opciones y renombrar una opción sin alterar las demás.
@@ -41,13 +44,14 @@ Se agrega un lugar para administrar listas generales y sus opciones. En esta tar
 - [ ] Permitir corregir la escritura del nombre de la propia lista u opción sin tratarla como duplicado.
 - [ ] Aceptar “12” y “Chocolate 70%”; considerar “Chocolate 70%” y “Chocolate 70” iguales dentro de una misma lista, según confirmó Abril.
 - [ ] Rechazar nombres vacíos, solo de espacios o solo de signos, con avisos claros y sin perder lo escrito.
-- [ ] Normalizar los espacios sobrantes al guardar y comprobar nombres largos en la lista.
+- [ ] Normalizar los espacios sobrantes al guardar.
+- [ ] Guardar nombres de 50 caracteres y avisar para nombres de 51, tanto en listas como en opciones, conservando lo escrito para corregirlo.
 - [ ] Cancelar el borrado de una lista u opción sin perder datos; confirmar y comprobar que se borra únicamente lo anunciado, incluidas las opciones de una lista borrada.
 - [ ] Comprobar que las acciones de agregar, editar, guardar y borrar sean distinguibles y usables en computadora y celular.
 
 ## 5. Cómo lo comprueba Abril
 
-1. En la página local, entra a la administración con la cuenta de prueba y abre las listas generales de opciones.
+1. En la página local, entra a la administración con la cuenta de prueba y abre las listas generales de opciones. Si todavía no hay listas, comprueba el mensaje y cómo crear la primera.
 2. Crea las listas inventadas “TEST - Rellenos” y “TEST - Toppings”, deja una vacía y comprueba que ambas se pueden abrir a la vez.
 3. Agrega opciones inventadas, comprueba el orden alfabético y prueba el mismo nombre en listas distintas y un nombre repetido dentro de una lista.
 4. Renombra una lista y una opción, vuelve a abrirlas y verifica que las demás opciones siguen allí.
@@ -60,8 +64,6 @@ Se agrega un lugar para administrar listas generales y sus opciones. En esta tar
 2. Permitir agregar y consultar opciones dentro de cada lista.
 3. Permitir renombrar listas y opciones, con avisos para nombres inválidos o repetidos.
 4. Permitir borrar listas u opciones con una confirmación clara.
-
-Se propone mantener los cuatro pasos juntos; Mauricio decidirá si conviene separar el borrado en otra tarjeta.
 
 ## 7. Información nueva para guardar
 
@@ -77,17 +79,12 @@ Se guardan listas generales con un nombre y sus opciones, cada una con su nombre
 ## 9. Riesgos para el negocio
 
 - Borrar una lista elimina definitivamente sus opciones. El aviso debe explicar esta consecuencia antes de confirmar.
-- Hasta que exista la desactivación, borrar no permite recuperar una opción cuando Abril solo quería dejar de ofrecerla temporalmente. Se consulta a Mauricio si el orden es adecuado.
+- Hasta que exista la desactivación (tarjeta 32), si Abril solo quiere dejar de ofrecer algo por un tiempo, no tiene que borrarlo: puede dejarlo en la lista, porque todavía no se muestra a los clientes.
 - Cuando existan asociaciones a productos e historial de pedidos, otras tarjetas deberán contemplar las consecuencias de cambios y borrados sin reescribir pedidos anteriores.
 
 ## 10. Preguntas abiertas para Abril
 
 Ninguna. Abril confirmó que “Chocolate 70%” y “Chocolate 70” pueden considerarse el mismo nombre dentro de una lista.
-
-### Para Mauricio
-
-1. ¿Mantenemos los cuatro pasos en esta tarjeta o conviene separar el borrado con confirmación en otra?
-2. Dado que desactivar temporalmente listas u opciones corresponde a la tarjeta 32, ¿es adecuado implementar primero el borrado definitivo?
 
 ## 11. Cambios después de la aprobación
 
