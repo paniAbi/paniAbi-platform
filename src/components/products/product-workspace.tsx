@@ -96,6 +96,7 @@ export function ProductWorkspace({
               <ProductForm
                 categoryId={selectedCategoryId}
                 categoryName={categoryName}
+                categoryIsActive={selectedCategory?.isActive ?? true}
               />
             </CardContent>
           </Card>

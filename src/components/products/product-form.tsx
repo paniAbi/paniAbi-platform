@@ -16,10 +16,13 @@ import { createProduct } from "@/app/admin/productos/actions";
 type ProductFormProps = {
   categoryId: string | null;
   categoryName: string;
+  categoryIsActive?: boolean;
 };
 
-export function ProductForm({ categoryId, categoryName }: ProductFormProps) {
+export function ProductForm({ categoryId, categoryName, categoryIsActive = true }: ProductFormProps) {
   const [message, setMessage] = useState("");
+  const [pendingValues, setPendingValues] = useState<ProductFormValues | null>(null);
+  const [saving, setSaving] = useState(false);
   const {
     register,
     handleSubmit,
@@ -31,9 +34,12 @@ export function ProductForm({ categoryId, categoryName }: ProductFormProps) {
     defaultValues: { name: "", pricePesos: 0, categoryId },
   });
 
-  async function onSubmit(values: ProductFormValues) {
+  async function save(values: ProductFormValues) {
     setMessage("");
+    setSaving(true);
     const result = await createProduct({ ...values, categoryId });
+    setSaving(false);
+    setPendingValues(null);
 
     if (result.success) {
       reset();
@@ -47,9 +53,17 @@ export function ProductForm({ categoryId, categoryName }: ProductFormProps) {
     }
     setMessage(result.message);
   }
+  async function onSubmit(values: ProductFormValues) {
+    if (!categoryIsActive) {
+      setPendingValues(values);
+      return;
+    }
+    await save(values);
+  }
 
   return (
     <form className="space-y-4" noValidate onSubmit={handleSubmit(onSubmit)}>
+      <fieldset disabled={Boolean(pendingValues) || saving} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="product-name">Nombre del producto</Label>
         <Input
@@ -106,6 +120,12 @@ export function ProductForm({ categoryId, categoryName }: ProductFormProps) {
         )}
         Guardar producto
       </Button>
+      </fieldset>
+      {pendingValues && <div role="group" aria-label="Categoría desactivada" className="space-y-2">
+        <p>Esta categoría está desactivada. El producto no se verá en la página pública mientras permanezca en ella. Su disponibilidad individual no cambiará.</p>
+        <Button type="button" disabled={saving} onClick={() => void save(pendingValues)}>Confirmar y guardar</Button>
+        <Button type="button" variant="outline" disabled={saving} onClick={() => setPendingValues(null)}>Seguir editando</Button>
+      </div>}
       <p aria-live="polite" className="text-status min-h-5 text-sm">
         {message}
       </p>

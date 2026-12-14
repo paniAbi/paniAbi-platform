@@ -41,4 +41,21 @@ describe("ProductCategoryChange", () => {
       });
     });
   });
+
+  it("warns before moving a product to an inactive category and lets Abril cancel or confirm", async () => {
+    mocks.changeProductCategory.mockClear().mockResolvedValue({ success: true });
+    render(<ProductCategoryChange productId="p1" currentCategoryId="current" categories={[
+      { id: "seasonal", name: "Temporada", isActive: false },
+    ]} />);
+    expect(screen.getByRole("option", { name: "Temporada (Desactivada)" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Cambiar categoría a…"), { target: { value: "seasonal" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar cambio" }));
+    expect(screen.getByText(/categoría está desactivada/i)).toBeInTheDocument();
+    expect(mocks.changeProductCategory).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Seguir editando" }));
+    expect(screen.getByLabelText("Cambiar categoría a…")).toHaveValue("seasonal");
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar cambio" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar y guardar" }));
+    await waitFor(() => expect(mocks.changeProductCategory).toHaveBeenCalledWith({ productId: "p1", categoryId: "seasonal" }));
+  });
 });

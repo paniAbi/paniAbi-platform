@@ -120,4 +120,18 @@ describe("ProductWorkspace", () => {
     expect(await screen.findByText(/1 producto disponible/)).toBeInTheDocument();
     expect(screen.getByText(/incluidos los no disponibles/)).toBeInTheDocument();
   });
+
+  it("warns when adding a product inside an inactive category", async () => {
+    mocks.createProduct.mockClear();
+    render(<ProductWorkspace categories={[{
+      id: "cm12345678901234567890123", name: "Temporada", isActive: false, products: [],
+    }]} uncategorizedProducts={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Temporada (Desactivada)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Agregar producto" }));
+    fireEvent.change(screen.getByLabelText("Nombre del producto"), { target: { value: "TEST - Torta" } });
+    fireEvent.change(screen.getByLabelText("Precio en pesos"), { target: { value: "800" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar producto" }));
+    expect(await screen.findByText(/categoría está desactivada/i)).toBeInTheDocument();
+    expect(mocks.createProduct).not.toHaveBeenCalled();
+  });
 });
