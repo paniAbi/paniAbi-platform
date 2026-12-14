@@ -104,4 +104,20 @@ describe("ProductWorkspace", () => {
 
     expect(screen.getByText("Agregar producto a Tortas")).toBeInTheDocument();
   });
+
+  it("counts only available products in the category deactivation warning", async () => {
+    render(<ProductWorkspace categories={[{
+      id: "tortas", name: "Tortas", isActive: true,
+      products: [
+        { id: "one", name: "Torta uno", priceCents: 100, isActive: true },
+        { id: "two", name: "Torta dos", priceCents: 100, isActive: false },
+      ],
+    }]} uncategorizedProducts={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Tortas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Editar categoría" }));
+    fireEvent.change(screen.getByLabelText("Estado de la categoría"), { target: { value: "false" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(await screen.findByText(/1 producto disponible/)).toBeInTheDocument();
+    expect(screen.getByText(/incluidos los no disponibles/)).toBeInTheDocument();
+  });
 });
