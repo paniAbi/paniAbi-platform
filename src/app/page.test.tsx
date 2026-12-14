@@ -135,6 +135,27 @@ describe("HomePage (public view)", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("hides inactive categories and their products, then shows them again when reactivated", async () => {
+    const categories = [
+      { id: "c1", name: "Tortas", isActive: false, products: [chocotorta, { ...budin, isActive: false }] },
+      { id: "c2", name: "Budines", isActive: true, products: [budin] },
+    ];
+    mocks.findCategories.mockImplementation(async ({ where }: { where?: { isActive?: boolean } }) =>
+      categories.filter((category) => where?.isActive === undefined || category.isActive === where.isActive),
+    );
+    mocks.findProducts.mockResolvedValue([scone]);
+    const view = render(await HomePage());
+    expect(screen.queryByRole("heading", { name: "Tortas" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Chocotorta")).not.toBeInTheDocument();
+    expect(productsIn("Otros productos")).toEqual(["Scone$ 3.800"]);
+
+    categories[0].isActive = true;
+    view.unmount();
+    render(await HomePage());
+    expect(screen.getByRole("heading", { name: "Tortas" })).toBeInTheDocument();
+    expect(productsIn("Tortas")).toEqual(["Chocotorta$ 35.000", "Budín de limónNo disponible$ 850"]);
+  });
+
   it("keeps the mark and the price next to a very long name", async () => {
     const longName =
       "TEST - Torta de chocolate con dulce de leche, merengue italiano y frutos rojos";
