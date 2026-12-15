@@ -39,4 +39,19 @@ describe("category editing", () => {
     expect(mocks.update).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Nombre de la categoría")).toHaveValue("Tortas y tartas");
   });
+  it("keeps the category editable and allows retrying after a connection failure", async () => {
+    mocks.update.mockRejectedValueOnce(new Error("Connection lost")).mockResolvedValueOnce({ success: true });
+    render(<CategoryEdit category={{ id: "category", name: "Tortas", isActive: true }} availableProductCount={0} />);
+    fireEvent.click(screen.getByRole("button", { name: "Editar categoría" }));
+    fireEvent.change(screen.getByLabelText("Nombre de la categoría"), { target: { value: "Tartas" } });
+    fireEvent.change(screen.getByLabelText("Estado de la categoría"), { target: { value: "false" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Confirmar desactivación" }));
+    expect(await screen.findByText("No se pudo guardar la categoría. Probá de nuevo.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre de la categoría")).toHaveValue("Tartas");
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Confirmar desactivación" }));
+    expect(await screen.findByText("Categoría actualizada.")).toBeInTheDocument();
+  });
 });

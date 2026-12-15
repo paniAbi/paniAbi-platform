@@ -28,13 +28,11 @@ export function ProductCategoryChange({
   async function save() {
     setIsSaving(true);
     setMessage("");
+    try {
     const result = await changeProductCategory({
       productId,
       categoryId: categoryId === "uncategorized" ? null : categoryId,
     });
-    setIsSaving(false);
-    setConfirming(false);
-
     if (result.success) {
       setCategoryId("");
       setMessage("Categoría actualizada.");
@@ -42,6 +40,12 @@ export function ProductCategoryChange({
     }
 
     setMessage(result.message);
+    } catch {
+      setMessage("No se pudo guardar la categoría del producto. Probá de nuevo.");
+    } finally {
+      setIsSaving(false);
+      setConfirming(false);
+    }
   }
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

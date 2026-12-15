@@ -37,9 +37,8 @@ export function ProductForm({ categoryId, categoryName, categoryIsActive = true 
   async function save(values: ProductFormValues) {
     setMessage("");
     setSaving(true);
+    try {
     const result = await createProduct({ ...values, categoryId });
-    setSaving(false);
-    setPendingValues(null);
 
     if (result.success) {
       reset();
@@ -52,6 +51,12 @@ export function ProductForm({ categoryId, categoryName, categoryIsActive = true 
       return;
     }
     setMessage(result.message);
+    } catch {
+      setMessage("No se pudo guardar el producto. Probá de nuevo.");
+    } finally {
+      setSaving(false);
+      setPendingValues(null);
+    }
   }
   async function onSubmit(values: ProductFormValues) {
     if (!categoryIsActive) {

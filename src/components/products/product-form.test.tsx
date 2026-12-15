@@ -116,4 +116,17 @@ describe("ProductForm", () => {
     expect(await screen.findByText("Producto agregado a Temporada.")).toBeInTheDocument();
     expect(createProduct).toHaveBeenCalledWith({ name: "TEST - Torta", pricePesos: 800, categoryId: "cm12345678901234567890123" });
   });
+  it("keeps the product editable and allows retrying after a connection failure", async () => {
+    createProduct.mockRejectedValueOnce(new Error("Connection lost")).mockResolvedValueOnce({ success: true });
+    render(<ProductForm categoryId="cm12345678901234567890123" categoryName="Temporada" categoryIsActive={false} />);
+    fillAndSubmit("TEST - Torta", "800");
+    fireEvent.click(await screen.findByRole("button", { name: "Confirmar y guardar" }));
+    expect(await screen.findByText("No se pudo guardar el producto. Probá de nuevo.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre del producto")).toHaveValue("TEST - Torta");
+    expect(screen.getByLabelText("Precio en pesos")).toHaveValue(800);
+    expect(screen.getByRole("button", { name: "Guardar producto" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar producto" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Confirmar y guardar" }));
+    expect(await screen.findByText("Producto agregado a Temporada.")).toBeInTheDocument();
+  });
 });

@@ -21,13 +21,18 @@ export function CategoryEdit({ category, availableProductCount }: { category: { 
   async function save(values: CategoryEditValues) {
     setMessage("");
     setSaving(true);
+    try {
     const result = await updateCategory(category.id, values);
-    setSaving(false);
-    setPendingValues(null);
     if (!result.success) { setMessage(result.message); return; }
     reset(values);
     setOpen(false);
     setMessage("Categoría actualizada.");
+    } catch {
+      setMessage("No se pudo guardar la categoría. Probá de nuevo.");
+    } finally {
+      setSaving(false);
+      setPendingValues(null);
+    }
   }
   async function submit(values: CategoryEditValues) {
     if (category.isActive && !values.isActive) {

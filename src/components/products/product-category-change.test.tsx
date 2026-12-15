@@ -58,4 +58,17 @@ describe("ProductCategoryChange", () => {
     fireEvent.click(screen.getByRole("button", { name: "Confirmar y guardar" }));
     await waitFor(() => expect(mocks.changeProductCategory).toHaveBeenCalledWith({ productId: "p1", categoryId: "seasonal" }));
   });
+  it("keeps the selected category and allows retrying after a connection failure", async () => {
+    mocks.changeProductCategory.mockReset().mockRejectedValueOnce(new Error("Connection lost")).mockResolvedValueOnce({ success: true });
+    render(<ProductCategoryChange productId="p1" currentCategoryId="current" categories={[{ id: "seasonal", name: "Temporada", isActive: false }]} />);
+    fireEvent.change(screen.getByLabelText("Cambiar categoría a…"), { target: { value: "seasonal" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar cambio" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar y guardar" }));
+    expect(await screen.findByText("No se pudo guardar la categoría del producto. Probá de nuevo.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Cambiar categoría a…")).toHaveValue("seasonal");
+    expect(screen.getByRole("button", { name: "Confirmar cambio" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar cambio" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar y guardar" }));
+    expect(await screen.findByText("Categoría actualizada.")).toBeInTheDocument();
+  });
 });
