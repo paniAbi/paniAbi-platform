@@ -12,6 +12,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { optionListSchema, type OptionListValues } from "@/lib/option-list-schema";
 
+function ItemActions({ id, name, kind, listId }: { id: string; name: string; kind: "lista" | "opción"; listId?: string }) {
+  const [open, setOpen] = useState(false);
+  return <div className="max-w-full rounded-md border border-line p-2">
+    <Button type="button" variant="ghost" aria-expanded={open} aria-label={`Acciones de ${kind} ${name}`} onClick={() => setOpen(!open)}>{kind === "lista" ? "Acciones de lista" : "Acciones"} <span aria-hidden="true">{open ? "▴" : "▾"}</span></Button>
+    {open && <div className="mt-3 space-y-4"><RenameItem id={id} name={name} kind={kind} listId={listId} onCancel={() => setOpen(false)} /><DeleteItem id={id} name={name} kind={kind} listId={listId} /></div>}
+  </div>;
+}
+
 export function OptionListWorkspace({ lists }: { lists: { id: string; name: string; options?: { id: string; name: string }[] }[] }) {
   const [open, setOpen] = useState<string[]>([]);
   const [message, setMessage] = useState("");
@@ -28,15 +36,16 @@ export function OptionListWorkspace({ lists }: { lists: { id: string; name: stri
   }
   return <div className="space-y-6">
     {lists.length === 0 && <p>Todavía no hay listas. Escribí un nombre y tocá “Crear lista” para agregar la primera.</p>}
-    <ul aria-label="Listas generales" className="space-y-3">
-      {lists.map((list) => <li key={list.id} className="border-line rounded-md border p-4">
-        <Button type="button" variant="ghost" aria-expanded={open.includes(list.id)} onClick={() => setOpen((current) => current.includes(list.id) ? current.filter((id) => id !== list.id) : [...current, list.id])}>{list.name}</Button>
-        <RenameItem id={list.id} name={list.name} kind="lista" />
-        <DeleteItem id={list.id} name={list.name} kind="lista" />
-        {open.includes(list.id) && <div>
+    <ul aria-label="Listas generales" className="space-y-5">
+      {lists.map((list) => <li key={list.id} className="border-line rounded-md border p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <Button type="button" variant="ghost" className="h-auto min-h-10 max-w-full justify-start whitespace-normal break-words text-left text-lg font-semibold" aria-expanded={open.includes(list.id)} onClick={() => setOpen((current) => current.includes(list.id) ? current.filter((id) => id !== list.id) : [...current, list.id])}>{list.name}</Button>
+          <ItemActions id={list.id} name={list.name} kind="lista" />
+        </div>
+        {open.includes(list.id) && <div className="border-line mt-5 space-y-5 border-t pt-5">
           {(list.options?.length ?? 0) === 0
             ? <p>Esta lista todavía no tiene opciones. Agregá la primera con el formulario.</p>
-            : <ul aria-label={`Opciones de ${list.name}`}>{list.options?.map((option) => <li key={option.id}><span>{option.name}</span> <RenameItem id={option.id} name={option.name} kind="opción" listId={list.id} /> <DeleteItem id={option.id} name={option.name} kind="opción" listId={list.id} /></li>)}</ul>}
+            : <ul aria-label={`Opciones de ${list.name}`} className="space-y-4">{list.options?.map((option) => <li key={option.id} className="border-line flex flex-wrap items-start justify-between gap-3 border-b pb-4"><p className="break-words py-2 font-medium">{option.name}</p><ItemActions id={option.id} name={option.name} kind="opción" listId={list.id} /></li>)}</ul>}
           <OptionForm listId={list.id} listName={list.name} />
         </div>}
       </li>)}

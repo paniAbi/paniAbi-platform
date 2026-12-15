@@ -23,8 +23,8 @@ export function DeleteItem({ id, name, kind, listId }: { id: string; name: strin
       setSaving(false);
     }
   }
-  return <div className="inline-block">
-    <Button type="button" variant="outline" size="sm" onClick={() => { setMessage(""); setConfirming(true); }}>Borrar {kind} {name}</Button>
+  return <div className="max-w-full">
+    <Button type="button" variant="outline" size="sm" className="h-auto min-h-9 max-w-full whitespace-normal break-words text-left" onClick={() => { setMessage(""); setConfirming(true); }}>Borrar {kind}</Button>
     {confirming && <div role="group" aria-label={`Confirmar borrado de ${name}`} className="space-y-2">
       {kind === "lista"
         ? <p>Se borrarán definitivamente la lista y todas sus opciones: {name}.</p>
