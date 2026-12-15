@@ -28,3 +28,23 @@ export async function createOption(listId: string, values: OptionValues): Promis
   revalidatePath("/admin/opciones");
   return { success: true };
 }
+
+export async function renameOption(listId: string, optionId: string, values: OptionValues): Promise<{ success: true } | { success: false; message: string }> {
+  if (!(await getCurrentUser())) return { success: false, message: "Tenés que entrar para guardar cambios." };
+  const parsed = optionSchema.safeParse(values);
+  if (!parsed.success) return { success: false, message: parsed.error.issues[0]?.message ?? "Revisá el nombre." };
+  if (!z.string().cuid().safeParse(listId).success || !z.string().cuid().safeParse(optionId).success) return { success: false, message: "No encontramos esa opción." };
+  const normalizedName = normalizeOptionListName(parsed.data.name);
+  try {
+    const current = await prisma.option.findUnique({ where: { id: optionId } });
+    if (!current || current.listId !== listId) return { success: false, message: "No encontramos esa opción." };
+    const existing = await prisma.option.findUnique({ where: { listId_normalizedName: { listId, normalizedName } } });
+    if (existing && existing.id !== optionId) return { success: false, message: "Ya existe una opción con ese nombre en esta lista." };
+    await prisma.option.update({ where: { id: optionId }, data: { name: parsed.data.name, normalizedName } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return { success: false, message: "Ya existe una opción con ese nombre en esta lista." };
+    return { success: false, message: "No se pudo guardar la opción. Probá de nuevo." };
+  }
+  revalidatePath("/admin/opciones");
+  return { success: true };
+}

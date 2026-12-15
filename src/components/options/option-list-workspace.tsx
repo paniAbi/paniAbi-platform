@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createOptionList } from "@/app/admin/opciones/actions";
 import { OptionForm } from "@/components/options/option-form";
+import { RenameItem } from "@/components/options/rename-item";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,10 +30,11 @@ export function OptionListWorkspace({ lists }: { lists: { id: string; name: stri
     <ul aria-label="Listas generales" className="space-y-3">
       {lists.map((list) => <li key={list.id} className="border-line rounded-md border p-4">
         <Button type="button" variant="ghost" aria-expanded={open.includes(list.id)} onClick={() => setOpen((current) => current.includes(list.id) ? current.filter((id) => id !== list.id) : [...current, list.id])}>{list.name}</Button>
+        <RenameItem id={list.id} name={list.name} kind="lista" />
         {open.includes(list.id) && <div>
           {(list.options?.length ?? 0) === 0
             ? <p>Esta lista todavía no tiene opciones. Agregá la primera con el formulario.</p>
-            : <ul aria-label={`Opciones de ${list.name}`}>{list.options?.map((option) => <li key={option.id}>{option.name}</li>)}</ul>}
+            : <ul aria-label={`Opciones de ${list.name}`}>{list.options?.map((option) => <li key={option.id}><span>{option.name}</span> <RenameItem id={option.id} name={option.name} kind="opción" listId={list.id} /></li>)}</ul>}
           <OptionForm listId={list.id} listName={list.name} />
         </div>}
       </li>)}

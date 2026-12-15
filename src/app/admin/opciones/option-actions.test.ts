@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ user: vi.fn(), findList: vi.fn(), findOption: vi.fn(), create: vi.fn(), revalidate: vi.fn() }));
+const mocks = vi.hoisted(() => ({ user: vi.fn(), findList: vi.fn(), findOption: vi.fn(), create: vi.fn(), update: vi.fn(), revalidate: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser: mocks.user }));
 vi.mock("@/lib/prisma", () => ({ prisma: {
   optionList: { findUnique: mocks.findList },
-  option: { findUnique: mocks.findOption, create: mocks.create },
+  option: { findUnique: mocks.findOption, create: mocks.create, update: mocks.update },
 } }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
-import { createOption } from "./option-actions";
+import { createOption, renameOption } from "./option-actions";
 
 describe("add options to a list", () => {
   const listId = "cm12345678901234567890123";
@@ -41,5 +41,35 @@ describe("add options to a list", () => {
     mocks.findList.mockResolvedValue(null);
     expect((await createOption(listId, { name: "12" })).success).toBe(false);
     expect(mocks.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("rename an option", () => {
+  const listId = "cm12345678901234567890123";
+  const optionId = "cm12345678901234567890124";
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.user.mockResolvedValue({ id: "user" });
+    mocks.findOption.mockImplementation(async ({ where }: { where: { id?: string } }) => where.id ? { id: optionId, listId } : null);
+    mocks.update.mockResolvedValue({});
+  });
+  it("requires a signed-in user", async () => {
+    mocks.user.mockResolvedValue(null);
+    expect((await renameOption(listId, optionId, { name: "Chocolate" })).success).toBe(false);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+  it.each(["", "---", "a".repeat(51)])("rejects invalid names", async (name) => {
+    expect((await renameOption(listId, optionId, { name })).success).toBe(false);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+  it("rejects a name used by another option in the same list", async () => {
+    mocks.findOption.mockImplementation(async ({ where }: { where: { id?: string } }) => where.id ? { id: optionId, listId } : { id: "other" });
+    expect((await renameOption(listId, optionId, { name: "Chocolate" })).success).toBe(false);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+  it("allows correcting its own name without changing other options", async () => {
+    mocks.findOption.mockImplementation(async ({ where }: { where: { id?: string } }) => where.id ? { id: optionId, listId } : { id: optionId });
+    expect(await renameOption(listId, optionId, { name: "  Chocolate  " })).toEqual({ success: true });
+    expect(mocks.update).toHaveBeenCalledWith({ where: { id: optionId }, data: { name: "Chocolate", normalizedName: "chocolate" } });
   });
 });
