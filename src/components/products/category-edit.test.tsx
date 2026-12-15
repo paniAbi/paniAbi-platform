@@ -27,6 +27,16 @@ describe("category editing", () => {
     expect(await screen.findByText("Ya existe una categoría con ese nombre.")).toBeInTheDocument();
     expect(screen.getByLabelText("Nombre de la categoría")).toHaveValue("Budines");
   });
+  it("warns about a name longer than 50 characters and keeps it for correction", async () => {
+    render(<CategoryEdit category={{ id: "category", name: "Tortas", isActive: true }} availableProductCount={0} />);
+    fireEvent.click(screen.getByRole("button", { name: "Editar categoría" }));
+    const name = "a".repeat(51);
+    fireEvent.change(screen.getByLabelText("Nombre de la categoría"), { target: { value: name } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(await screen.findByText("El nombre no puede tener más de 50 caracteres. Achicalo.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre de la categoría")).toHaveValue(name);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
   it("lets Abril cancel deactivation and keep editing the new name", async () => {
     render(<CategoryEdit category={{ id: "category", name: "Tortas", isActive: true }} availableProductCount={0} />);
     fireEvent.click(screen.getByRole("button", { name: "Editar categoría" }));

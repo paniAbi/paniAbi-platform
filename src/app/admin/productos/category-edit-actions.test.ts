@@ -32,6 +32,12 @@ describe("edit a category", () => {
     expect((await updateCategory(id, { name: "Pan-Dulce", isActive: false })).success).toBe(false);
     expect(mocks.update).not.toHaveBeenCalled();
   });
+  it("warns when renaming to the name of a deactivated category", async () => {
+    mocks.findUnique.mockResolvedValue({ id: "inactive", name: "Budines", isActive: false });
+    await expect(updateCategory(id, { name: "budines", isActive: true })).resolves.toEqual({ success: false, message: "Ya existe una categoría con ese nombre." });
+    expect(mocks.findUnique).toHaveBeenCalledWith({ where: { normalizedName: "budines" } });
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
   it("allows correcting the same category and saves name and state together", async () => {
     mocks.findUnique.mockResolvedValue({ id });
     expect(await updateCategory(id, { name: "  Pan Dulce  ", isActive: false })).toEqual({ success: true });
