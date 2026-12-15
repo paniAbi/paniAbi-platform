@@ -44,3 +44,16 @@ export async function renameOptionList(id: string, values: OptionListValues): Pr
   revalidatePath("/admin/opciones");
   return { success: true };
 }
+
+export async function deleteOptionList(id: string): Promise<{ success: true } | { success: false; message: string }> {
+  if (!(await getCurrentUser())) return { success: false, message: "Tenés que entrar para guardar cambios." };
+  if (!z.string().cuid().safeParse(id).success) return { success: false, message: "No encontramos esa lista." };
+  try {
+    await prisma.optionList.delete({ where: { id } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") return { success: false, message: "No encontramos esa lista." };
+    return { success: false, message: "No se pudo borrar la lista. Probá de nuevo." };
+  }
+  revalidatePath("/admin/opciones");
+  return { success: true };
+}

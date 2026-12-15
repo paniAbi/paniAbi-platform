@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ create: vi.fn(), createOption: vi.fn(), renameList: vi.fn(), renameOption: vi.fn() }));
-vi.mock("@/app/admin/opciones/actions", () => ({ createOptionList: mocks.create, renameOptionList: mocks.renameList }));
-vi.mock("@/app/admin/opciones/option-actions", () => ({ createOption: mocks.createOption, renameOption: mocks.renameOption }));
+const mocks = vi.hoisted(() => ({ create: vi.fn(), createOption: vi.fn(), renameList: vi.fn(), renameOption: vi.fn(), deleteList: vi.fn(), deleteOption: vi.fn() }));
+vi.mock("@/app/admin/opciones/actions", () => ({ createOptionList: mocks.create, renameOptionList: mocks.renameList, deleteOptionList: mocks.deleteList }));
+vi.mock("@/app/admin/opciones/option-actions", () => ({ createOption: mocks.createOption, renameOption: mocks.renameOption, deleteOption: mocks.deleteOption }));
 import { OptionListWorkspace } from "./option-list-workspace";
 
 describe("general option lists", () => {
@@ -57,5 +57,27 @@ describe("general option lists", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guardar nombre de Rellenos" }));
     expect(await screen.findByText("Ya existe una lista con ese nombre.")).toBeInTheDocument();
     expect(screen.getByLabelText("Editar nombre de la lista Rellenos")).toHaveValue("Toppings");
+  });
+  it("warns that deleting a list also deletes its options, and lets Abril cancel or confirm", async () => {
+    mocks.deleteList.mockClear().mockResolvedValue({ success: true });
+    render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos", options: [{ id: "o", name: "Chocolate" }] }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Borrar lista Rellenos" }));
+    expect(screen.getByText(/se borrarán definitivamente la lista y todas sus opciones/i)).toBeInTheDocument();
+    expect(mocks.deleteList).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar borrado" }));
+    expect(mocks.deleteList).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Borrar lista Rellenos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar borrado" }));
+    await waitFor(() => expect(mocks.deleteList).toHaveBeenCalledWith("a"));
+  });
+  it("confirms the selected option before deleting it", async () => {
+    mocks.deleteOption.mockClear().mockResolvedValue({ success: true });
+    render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos", options: [{ id: "o", name: "Chocolate" }] }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Rellenos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Borrar opción Chocolate" }));
+    expect(screen.getByText(/se borrará definitivamente la opción Chocolate/i)).toBeInTheDocument();
+    expect(mocks.deleteOption).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar borrado" }));
+    await waitFor(() => expect(mocks.deleteOption).toHaveBeenCalledWith("a", "o"));
   });
 });

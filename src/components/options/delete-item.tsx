@@ -1,0 +1,37 @@
+"use client";
+
+import { useState } from "react";
+import { deleteOptionList } from "@/app/admin/opciones/actions";
+import { deleteOption } from "@/app/admin/opciones/option-actions";
+import { Button } from "@/components/ui/button";
+
+export function DeleteItem({ id, name, kind, listId }: { id: string; name: string; kind: "lista" | "opción"; listId?: string }) {
+  const [confirming, setConfirming] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  async function confirmDelete() {
+    setSaving(true);
+    setMessage("");
+    try {
+      const result = kind === "lista" ? await deleteOptionList(id) : await deleteOption(listId ?? "", id);
+      if (!result.success) { setMessage(result.message); return; }
+      setConfirming(false);
+      setMessage(kind === "lista" ? "Lista borrada." : "Opción borrada.");
+    } catch {
+      setMessage("No se pudo borrar. Probá de nuevo.");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return <div className="inline-block">
+    <Button type="button" variant="outline" size="sm" onClick={() => { setMessage(""); setConfirming(true); }}>Borrar {kind} {name}</Button>
+    {confirming && <div role="group" aria-label={`Confirmar borrado de ${name}`} className="space-y-2">
+      {kind === "lista"
+        ? <p>Se borrarán definitivamente la lista y todas sus opciones: {name}.</p>
+        : <p>Se borrará definitivamente la opción {name}.</p>}
+      <Button type="button" size="sm" disabled={saving} onClick={() => void confirmDelete()}>Confirmar borrado</Button>
+      <Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => setConfirming(false)}>Cancelar borrado</Button>
+    </div>}
+    <p aria-live="polite" className="text-status text-sm">{message}</p>
+  </div>;
+}

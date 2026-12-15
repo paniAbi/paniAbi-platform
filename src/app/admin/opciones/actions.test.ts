@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ user: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), revalidate: vi.fn() }));
+const mocks = vi.hoisted(() => ({ user: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), revalidate: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser: mocks.user }));
-vi.mock("@/lib/prisma", () => ({ prisma: { optionList: { findUnique: mocks.findUnique, create: mocks.create, update: mocks.update } } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { optionList: { findUnique: mocks.findUnique, create: mocks.create, update: mocks.update, delete: mocks.remove } } }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
-import { createOptionList, renameOptionList } from "./actions";
+import { createOptionList, renameOptionList, deleteOptionList } from "./actions";
 
 describe("create a general list", () => {
   beforeEach(() => {
@@ -51,5 +51,24 @@ describe("rename a general list", () => {
     mocks.findUnique.mockResolvedValue({ id });
     expect(await renameOptionList(id, { name: "  Rellenos  " })).toEqual({ success: true });
     expect(mocks.update).toHaveBeenCalledWith({ where: { id }, data: { name: "Rellenos", normalizedName: "rellenos" } });
+  });
+});
+
+describe("delete a general list", () => {
+  const id = "cm12345678901234567890123";
+  beforeEach(() => { vi.clearAllMocks(); mocks.user.mockResolvedValue({ id: "user" }); mocks.remove.mockResolvedValue({}); });
+  it("requires a signed-in user", async () => {
+    mocks.user.mockResolvedValue(null);
+    expect((await deleteOptionList(id)).success).toBe(false);
+    expect(mocks.remove).not.toHaveBeenCalled();
+  });
+  it("rejects an invalid id", async () => {
+    expect((await deleteOptionList("bad")).success).toBe(false);
+    expect(mocks.remove).not.toHaveBeenCalled();
+  });
+  it("deletes the selected list", async () => {
+    expect(await deleteOptionList(id)).toEqual({ success: true });
+    expect(mocks.remove).toHaveBeenCalledWith({ where: { id } });
+    expect(mocks.revalidate).toHaveBeenCalledWith("/admin/opciones");
   });
 });

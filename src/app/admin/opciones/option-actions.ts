@@ -48,3 +48,16 @@ export async function renameOption(listId: string, optionId: string, values: Opt
   revalidatePath("/admin/opciones");
   return { success: true };
 }
+
+export async function deleteOption(listId: string, optionId: string): Promise<{ success: true } | { success: false; message: string }> {
+  if (!(await getCurrentUser())) return { success: false, message: "Tenés que entrar para guardar cambios." };
+  if (!z.string().cuid().safeParse(listId).success || !z.string().cuid().safeParse(optionId).success) return { success: false, message: "No encontramos esa opción." };
+  try {
+    const result = await prisma.option.deleteMany({ where: { id: optionId, listId } });
+    if (result.count === 0) return { success: false, message: "No encontramos esa opción." };
+  } catch {
+    return { success: false, message: "No se pudo borrar la opción. Probá de nuevo." };
+  }
+  revalidatePath("/admin/opciones");
+  return { success: true };
+}
