@@ -16,10 +16,14 @@ export function OptionForm({ listId, listName }: { listId: string; listName: str
   });
   async function onSubmit(values: OptionValues) {
     setMessage("");
-    const result = await createOption(listId, values);
-    if (!result.success) { setMessage(result.message); return; }
-    reset();
-    setMessage("Opción agregada.");
+    try {
+      const result = await createOption(listId, values);
+      if (!result.success) { setMessage(result.message); return; }
+      reset();
+      setMessage("Opción agregada.");
+    } catch {
+      setMessage("No se pudo guardar la opción. Probá de nuevo.");
+    }
   }
   const inputId = `option-name-${listId}`;
   return <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-3 space-y-2">

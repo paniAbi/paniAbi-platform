@@ -18,10 +18,14 @@ export function RenameItem({ id, name, kind, listId, onCancel }: { id: string; n
   });
   async function onSubmit(values: OptionValues) {
     setMessage("");
-    const result = kind === "lista" ? await renameOptionList(id, values) : await renameOption(listId ?? "", id, values);
-    if (!result.success) { setMessage(result.message); return; }
-    reset(values);
-    setMessage(kind === "lista" ? "Lista actualizada." : "Opción actualizada.");
+    try {
+      const result = kind === "lista" ? await renameOptionList(id, values) : await renameOption(listId ?? "", id, values);
+      if (!result.success) { setMessage(result.message); return; }
+      reset(values);
+      setMessage(kind === "lista" ? "Lista actualizada." : "Opción actualizada.");
+    } catch {
+      setMessage(`No se pudo guardar la ${kind}. Probá de nuevo.`);
+    }
   }
   const inputId = `rename-${kind === "lista" ? "list" : "option"}-${id}`;
   return <div className="max-w-full">

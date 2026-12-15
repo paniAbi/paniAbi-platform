@@ -19,6 +19,40 @@ describe("general option lists", () => {
     await waitFor(() => expect(mocks.create).toHaveBeenCalledWith({ name: "Rellenos" }));
     expect(await screen.findByText("Lista creada.")).toBeInTheDocument();
   });
+  it("keeps the list name and allows retrying after a connection failure", async () => {
+    mocks.create.mockReset().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ success: true });
+    render(<OptionListWorkspace lists={[]} />);
+    fireEvent.change(screen.getByLabelText("Nombre de la lista"), { target: { value: "Rellenos" } });
+    fireEvent.click(screen.getByRole("button", { name: "Crear lista" }));
+    expect(await screen.findByText("No se pudo guardar la lista. Probá de nuevo.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre de la lista")).toHaveValue("Rellenos");
+    fireEvent.click(screen.getByRole("button", { name: "Crear lista" }));
+    expect(await screen.findByText("Lista creada.")).toBeInTheDocument();
+  });
+  it("keeps the option name and allows retrying after a connection failure", async () => {
+    mocks.createOption.mockReset().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ success: true });
+    render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos" }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Rellenos" }));
+    fireEvent.change(screen.getByLabelText("Nombre de la opción para Rellenos"), { target: { value: "Chocolate" } });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar opción a Rellenos" }));
+    expect(await screen.findByText("No se pudo guardar la opción. Probá de nuevo.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre de la opción para Rellenos")).toHaveValue("Chocolate");
+    fireEvent.click(screen.getByRole("button", { name: "Agregar opción a Rellenos" }));
+    expect(await screen.findByText("Opción agregada.")).toBeInTheDocument();
+  });
+  it.each(["lista", "opción"] as const)("keeps the edited %s name and allows retrying after a connection failure", async (kind) => {
+    const rename = kind === "lista" ? mocks.renameList : mocks.renameOption;
+    rename.mockReset().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ success: true });
+    render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos", options: [{ id: "o", name: "Chocolate" }] }]} />);
+    if (kind === "lista") fireEvent.click(screen.getByRole("button", { name: "Acciones de lista Rellenos" }));
+    else { fireEvent.click(screen.getByRole("button", { name: "Rellenos" })); fireEvent.click(screen.getByRole("button", { name: "Acciones de opción Chocolate" })); }
+    fireEvent.change(screen.getByDisplayValue(kind === "lista" ? "Rellenos" : "Chocolate"), { target: { value: "Nuevo nombre" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText(`No se pudo guardar la ${kind}. Probá de nuevo.`)).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Nuevo nombre")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText(kind === "lista" ? "Lista actualizada." : "Opción actualizada.")).toBeInTheDocument();
+  });
   it("lets Abril open several lists independently and see that they are empty", () => {
     render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos" }, { id: "b", name: "Toppings" }]} />);
     fireEvent.click(screen.getByRole("button", { name: "Rellenos" }));

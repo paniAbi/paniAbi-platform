@@ -29,10 +29,14 @@ export function OptionListWorkspace({ lists }: { lists: { id: string; name: stri
   });
   async function onSubmit(values: OptionListValues) {
     setMessage("");
-    const result = await createOptionList(values);
-    if (!result.success) { setMessage(result.message); return; }
-    reset();
-    setMessage("Lista creada.");
+    try {
+      const result = await createOptionList(values);
+      if (!result.success) { setMessage(result.message); return; }
+      reset();
+      setMessage("Lista creada.");
+    } catch {
+      setMessage("No se pudo guardar la lista. Probá de nuevo.");
+    }
   }
   return <div className="space-y-6">
     {lists.length === 0 && <p>Todavía no hay listas. Escribí un nombre y tocá “Crear lista” para agregar la primera.</p>}
