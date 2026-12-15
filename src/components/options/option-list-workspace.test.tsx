@@ -126,4 +126,26 @@ describe("general option lists", () => {
     fireEvent.click(screen.getByRole("button", { name: "Confirmar borrado" }));
     await waitFor(() => expect(mocks.deleteOption).toHaveBeenCalledWith("a", "o"));
   });
+  it("keeps the list deletion confirmation visible after the list disappears", async () => {
+    mocks.deleteList.mockReset().mockResolvedValue({ success: true });
+    const { rerender } = render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos" }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Acciones de lista Rellenos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Borrar lista" }));
+    expect(screen.getByRole("button", { name: "Confirmar borrado" })).toHaveClass("text-destructive");
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar borrado" }));
+    await screen.findByText("Lista borrada.");
+    rerender(<OptionListWorkspace lists={[]} />);
+    expect(screen.getByText("Lista borrada.")).toBeInTheDocument();
+  });
+  it("keeps the option deletion confirmation visible after the option disappears", async () => {
+    mocks.deleteOption.mockReset().mockResolvedValue({ success: true });
+    const { rerender } = render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos", options: [{ id: "o", name: "Chocolate" }] }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Rellenos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Acciones de opción Chocolate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Borrar opción" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar borrado" }));
+    await screen.findByText("Opción borrada.");
+    rerender(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos", options: [] }]} />);
+    expect(screen.getByText("Opción borrada.")).toBeInTheDocument();
+  });
 });
