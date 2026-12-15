@@ -51,6 +51,22 @@ describe("createCategory", () => {
     expect(mocks.create).not.toHaveBeenCalled();
   });
 
+  it("warns when a new category has the same name as a deactivated category", async () => {
+    mocks.findUnique.mockResolvedValue({
+      id: "inactive",
+      name: "Budines",
+      isActive: false,
+    });
+    await expect(createCategory({ name: "budines" })).resolves.toEqual({
+      success: false,
+      message: "Ya existe una categoría con ese nombre.",
+    });
+    expect(mocks.findUnique).toHaveBeenCalledWith({
+      where: { normalizedName: "budines" },
+    });
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
   it("saves a valid category in the agreed form", async () => {
     mocks.findUnique.mockResolvedValue(null);
     mocks.create.mockResolvedValue({ id: "category-1" });

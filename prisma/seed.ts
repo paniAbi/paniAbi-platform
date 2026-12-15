@@ -63,6 +63,18 @@ async function main() {
     categoryIds.set(categoryName, savedCategory.id);
   }
 
+  // An invented inactive category makes both states available for local trials.
+  const inactiveCategory = "TEST - Seasonal treats";
+  await prisma.category.upsert({
+    where: { normalizedName: normalizeCategoryName(inactiveCategory) },
+    update: {},
+    create: {
+      name: inactiveCategory,
+      normalizedName: normalizeCategoryName(inactiveCategory),
+      isActive: false,
+    },
+  });
+
   for (const product of products) {
     const { categoryName, isActive = true, ...productData } = product;
     const categoryId = categoryName ? categoryIds.get(categoryName) : null;

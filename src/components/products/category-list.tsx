@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 export type CategoryListItem = {
   id: string;
   name: string;
+  isActive?: boolean;
 };
 
 type CategoryListProps = {
@@ -29,6 +30,7 @@ export function CategoryList({
             onClick={() => onSelect(category.id)}
           >
             {category.name}
+            {category.isActive === false && " (Desactivada)"}
           </Button>
         </li>
       ))}

@@ -19,6 +19,7 @@ const visibleProduct = {
 export default async function HomePage() {
   const [categories, uncategorizedProducts] = await Promise.all([
     prisma.category.findMany({
+      where: { isActive: true },
       select: {
         id: true,
         name: true,

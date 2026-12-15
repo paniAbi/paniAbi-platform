@@ -86,19 +86,95 @@ describe("ProductForm", () => {
   });
 
   it("shows the duplicate warning under the name and keeps the entered values", async () => {
-    const message = "Ya hay un producto con ese nombre en Budines. Elegí otro nombre o buscá el que ya cargaste.";
+    const message =
+      "Ya hay un producto con ese nombre en Budines. Elegí otro nombre o buscá el que ya cargaste.";
     createProduct.mockResolvedValue({ success: false, message, field: "name" });
     render(<ProductForm categoryId={null} categoryName="Sin categoría" />);
     fillAndSubmit("budin de limon", "850");
-    expect(await screen.findByText(message)).toHaveAttribute("id", "product-name-error");
-    expect(screen.getByLabelText("Nombre del producto")).toHaveValue("budin de limon");
+    expect(await screen.findByText(message)).toHaveAttribute(
+      "id",
+      "product-name-error",
+    );
+    expect(screen.getByLabelText("Nombre del producto")).toHaveValue(
+      "budin de limon",
+    );
     expect(screen.getByLabelText("Precio en pesos")).toHaveValue(850);
   });
 
   it("rejects a name made only of signs as empty", async () => {
     render(<ProductForm categoryId={null} categoryName="Sin categoría" />);
     fillAndSubmit("---", "850");
-    expect(await screen.findByText("Escribí el nombre del producto.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Escribí el nombre del producto."),
+    ).toBeInTheDocument();
     expect(createProduct).not.toHaveBeenCalled();
+  });
+
+  it("warns before creating a product in an inactive category and preserves the form on cancel", async () => {
+    createProduct.mockResolvedValue({ success: true });
+    render(
+      <ProductForm
+        categoryId="cm12345678901234567890123"
+        categoryName="Temporada"
+        categoryIsActive={false}
+      />,
+    );
+    fillAndSubmit("TEST - Torta", "800");
+    expect(
+      await screen.findByText(/categoría está desactivada/i),
+    ).toBeInTheDocument();
+    expect(createProduct).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Seguir editando" }));
+    expect(screen.getByLabelText("Nombre del producto")).toHaveValue(
+      "TEST - Torta",
+    );
+    expect(screen.getByLabelText("Precio en pesos")).toHaveValue(800);
+    fireEvent.click(screen.getByRole("button", { name: "Guardar producto" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Confirmar y guardar" }),
+    );
+    expect(
+      await screen.findByText("Producto agregado a Temporada."),
+    ).toBeInTheDocument();
+    expect(createProduct).toHaveBeenCalledWith({
+      name: "TEST - Torta",
+      pricePesos: 800,
+      categoryId: "cm12345678901234567890123",
+    });
+  });
+  it("keeps the product editable and allows retrying after a connection failure", async () => {
+    createProduct
+      .mockRejectedValueOnce(new Error("Connection lost"))
+      .mockResolvedValueOnce({ success: true });
+    render(
+      <ProductForm
+        categoryId="cm12345678901234567890123"
+        categoryName="Temporada"
+        categoryIsActive={false}
+      />,
+    );
+    fillAndSubmit("TEST - Torta", "800");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Confirmar y guardar" }),
+    );
+    expect(
+      await screen.findByText(
+        "No se pudo guardar el producto. Probá de nuevo.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre del producto")).toHaveValue(
+      "TEST - Torta",
+    );
+    expect(screen.getByLabelText("Precio en pesos")).toHaveValue(800);
+    expect(
+      screen.getByRole("button", { name: "Guardar producto" }),
+    ).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar producto" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Confirmar y guardar" }),
+    );
+    expect(
+      await screen.findByText("Producto agregado a Temporada."),
+    ).toBeInTheDocument();
   });
 });
