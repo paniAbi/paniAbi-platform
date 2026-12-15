@@ -1,0 +1,91 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  user: vi.fn(),
+  product: vi.fn(),
+  find: vi.fn(),
+  create: vi.fn(),
+  revalidate: vi.fn(),
+}));
+vi.mock("@/lib/auth/session", () => ({ getCurrentUser: mocks.user }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    product: { findUnique: mocks.product },
+    productPresentation: { findUnique: mocks.find, create: mocks.create },
+  },
+}));
+vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
+import { createPresentation } from "./presentation-actions";
+
+describe("create a product presentation", () => {
+  const productId = "cm12345678901234567890123";
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.user.mockResolvedValue({ id: "user" });
+    mocks.product.mockResolvedValue({ id: productId });
+    mocks.find.mockResolvedValue(null);
+    mocks.create.mockResolvedValue({});
+  });
+  it("requires a signed-in user", async () => {
+    mocks.user.mockResolvedValue(null);
+    expect(
+      (
+        await createPresentation(productId, {
+          name: "Chica",
+          servings: "",
+          units: "",
+        })
+      ).success,
+    ).toBe(false);
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+  it("stores optional values for the selected product", async () => {
+    expect(
+      await createPresentation(productId, {
+        name: " Chica ",
+        servings: "2.5",
+        units: "",
+      }),
+    ).toEqual({ success: true });
+    expect(mocks.create).toHaveBeenCalledWith({
+      data: {
+        productId,
+        name: "Chica",
+        normalizedName: "chica",
+        servings: 2.5,
+        units: null,
+      },
+    });
+  });
+  it("warns when the product already has a presentation with the same normalized name", async () => {
+    mocks.find.mockResolvedValue({ id: "existing" });
+    expect(
+      await createPresentation(productId, {
+        name: "Media-docena",
+        servings: "",
+        units: "",
+      }),
+    ).toEqual({
+      success: false,
+      message: "Este producto ya tiene una presentación con ese nombre.",
+    });
+    expect(mocks.find).toHaveBeenCalledWith({
+      where: {
+        productId_normalizedName: { productId, normalizedName: "media docena" },
+      },
+    });
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+  it("rejects invalid data without saving", async () => {
+    expect(
+      (
+        await createPresentation(productId, {
+          name: "Chica",
+          servings: "0",
+          units: "1.5",
+        })
+      ).success,
+    ).toBe(false);
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+});

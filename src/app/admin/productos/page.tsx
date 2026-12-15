@@ -11,7 +11,22 @@ export const dynamic = "force-dynamic";
 // back on.
 const listedProduct = {
   orderBy: { name: "asc" },
-  select: { id: true, name: true, priceCents: true, isActive: true },
+  select: {
+    id: true,
+    name: true,
+    priceCents: true,
+    isActive: true,
+    presentations: {
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        isActive: true,
+        servings: true,
+        units: true,
+      },
+    },
+  },
 } as const;
 
 export default async function ProductsPage() {
