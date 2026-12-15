@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ create: vi.fn() }));
+const mocks = vi.hoisted(() => ({ create: vi.fn(), createOption: vi.fn() }));
 vi.mock("@/app/admin/opciones/actions", () => ({ createOptionList: mocks.create }));
+vi.mock("@/app/admin/opciones/option-actions", () => ({ createOption: mocks.createOption }));
 import { OptionListWorkspace } from "./option-list-workspace";
 
 describe("general option lists", () => {
@@ -23,5 +24,15 @@ describe("general option lists", () => {
     fireEvent.click(screen.getByRole("button", { name: "Rellenos" }));
     fireEvent.click(screen.getByRole("button", { name: "Toppings" }));
     expect(screen.getAllByText(/todavía no tiene opciones/i)).toHaveLength(2);
+  });
+  it("shows options within their list and lets Abril add another", async () => {
+    mocks.createOption.mockResolvedValue({ success: true });
+    render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos", options: [{ id: "o", name: "Chocolate" }] }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Rellenos" }));
+    expect(screen.getByText("Chocolate")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Nombre de la opción para Rellenos"), { target: { value: "Dulce de leche" } });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar opción a Rellenos" }));
+    await waitFor(() => expect(mocks.createOption).toHaveBeenCalledWith("a", { name: "Dulce de leche" }));
+    expect(await screen.findByText("Opción agregada.")).toBeInTheDocument();
   });
 });

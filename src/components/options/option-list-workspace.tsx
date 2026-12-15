@@ -4,12 +4,13 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createOptionList } from "@/app/admin/opciones/actions";
+import { OptionForm } from "@/components/options/option-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { optionListSchema, type OptionListValues } from "@/lib/option-list-schema";
 
-export function OptionListWorkspace({ lists }: { lists: { id: string; name: string }[] }) {
+export function OptionListWorkspace({ lists }: { lists: { id: string; name: string; options?: { id: string; name: string }[] }[] }) {
   const [open, setOpen] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<OptionListValues>({
@@ -28,7 +29,12 @@ export function OptionListWorkspace({ lists }: { lists: { id: string; name: stri
     <ul aria-label="Listas generales" className="space-y-3">
       {lists.map((list) => <li key={list.id} className="border-line rounded-md border p-4">
         <Button type="button" variant="ghost" aria-expanded={open.includes(list.id)} onClick={() => setOpen((current) => current.includes(list.id) ? current.filter((id) => id !== list.id) : [...current, list.id])}>{list.name}</Button>
-        {open.includes(list.id) && <p>Esta lista todavía no tiene opciones.</p>}
+        {open.includes(list.id) && <div>
+          {(list.options?.length ?? 0) === 0
+            ? <p>Esta lista todavía no tiene opciones. Agregá la primera con el formulario.</p>
+            : <ul aria-label={`Opciones de ${list.name}`}>{list.options?.map((option) => <li key={option.id}>{option.name}</li>)}</ul>}
+          <OptionForm listId={list.id} listName={list.name} />
+        </div>}
       </li>)}
     </ul>
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
