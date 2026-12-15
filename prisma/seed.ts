@@ -55,13 +55,25 @@ async function main() {
   const savedExampleList = await prisma.optionList.upsert({
     where: { normalizedName: normalizeCategoryName(exampleList) },
     update: {},
-    create: { name: exampleList, normalizedName: normalizeCategoryName(exampleList) },
+    create: {
+      name: exampleList,
+      normalizedName: normalizeCategoryName(exampleList),
+    },
   });
   const exampleOption = "TEST - Dulce de leche";
   await prisma.option.upsert({
-    where: { listId_normalizedName: { listId: savedExampleList.id, normalizedName: normalizeCategoryName(exampleOption) } },
+    where: {
+      listId_normalizedName: {
+        listId: savedExampleList.id,
+        normalizedName: normalizeCategoryName(exampleOption),
+      },
+    },
     update: {},
-    create: { listId: savedExampleList.id, name: exampleOption, normalizedName: normalizeCategoryName(exampleOption) },
+    create: {
+      listId: savedExampleList.id,
+      name: exampleOption,
+      normalizedName: normalizeCategoryName(exampleOption),
+    },
   });
   const categoryIds = new Map<string, string>();
 
