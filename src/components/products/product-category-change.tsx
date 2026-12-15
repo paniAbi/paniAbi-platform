@@ -20,32 +20,46 @@ export function ProductCategoryChange({
   const [categoryId, setCategoryId] = useState("");
   const [message, setMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const availableCategories = categories.filter(
     (category) => category.id !== currentCategoryId,
   );
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!categoryId) {
-      return;
-    }
-
+  async function save() {
     setIsSaving(true);
     setMessage("");
-    const result = await changeProductCategory({
-      productId,
-      categoryId: categoryId === "uncategorized" ? null : categoryId,
-    });
-    setIsSaving(false);
+    try {
+      const result = await changeProductCategory({
+        productId,
+        categoryId: categoryId === "uncategorized" ? null : categoryId,
+      });
+      if (result.success) {
+        setCategoryId("");
+        setMessage("Categoría actualizada.");
+        return;
+      }
 
-    if (result.success) {
-      setCategoryId("");
-      setMessage("Categoría actualizada.");
+      setMessage(result.message);
+    } catch {
+      setMessage(
+        "No se pudo guardar la categoría del producto. Probá de nuevo.",
+      );
+    } finally {
+      setIsSaving(false);
+      setConfirming(false);
+    }
+  }
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!categoryId) return;
+    if (
+      availableCategories.find((category) => category.id === categoryId)
+        ?.isActive === false
+    ) {
+      setConfirming(true);
       return;
     }
-
-    setMessage(result.message);
+    await save();
   }
 
   return (
@@ -57,6 +71,7 @@ export function ProductCategoryChange({
         <select
           id={`product-category-${productId}`}
           value={categoryId}
+          disabled={confirming || isSaving}
           onChange={(event) => setCategoryId(event.target.value)}
           className="border-line-divider text-ink h-8 rounded-lg border bg-white px-2 text-sm"
         >
@@ -66,6 +81,7 @@ export function ProductCategoryChange({
           {availableCategories.map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
+              {category.isActive === false && " (Desactivada)"}
             </option>
           ))}
           {currentCategoryId !== null && (
@@ -73,9 +89,45 @@ export function ProductCategoryChange({
           )}
         </select>
       </div>
-      <Button type="submit" size="sm" data-leaves-product-edit disabled={!categoryId || isSaving}>
+      <Button
+        type="submit"
+        size="sm"
+        data-leaves-product-edit
+        disabled={!categoryId || isSaving || confirming}
+      >
         Confirmar cambio
       </Button>
+      {confirming && (
+        <div
+          role="group"
+          aria-label="Categoría desactivada"
+          className="w-full space-y-2"
+        >
+          <p>
+            Esta categoría está desactivada. El producto no se verá en la página
+            pública mientras permanezca en ella. Su disponibilidad individual no
+            cambiará.
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            data-leaves-product-edit
+            disabled={isSaving}
+            onClick={() => void save()}
+          >
+            Confirmar y guardar
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={isSaving}
+            onClick={() => setConfirming(false)}
+          >
+            Seguir editando
+          </Button>
+        </div>
+      )}
       <p aria-live="polite" className="text-status text-sm">
         {message}
       </p>

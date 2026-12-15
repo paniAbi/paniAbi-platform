@@ -23,6 +23,7 @@ export default async function ProductsPage() {
       select: {
         id: true,
         name: true,
+        isActive: true,
         products: listedProduct,
       },
     }),
