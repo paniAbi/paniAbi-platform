@@ -73,7 +73,20 @@ export function ProductWorkspace({
             <h1 className="font-display text-ink text-3xl sm:text-4xl">
               {categoryName}
             </h1>
-            {selectedCategory && <CategoryEdit key={selectedCategory.id} category={{ ...selectedCategory, isActive: selectedCategory.isActive ?? true }} availableProductCount={selectedCategory.products.filter((product) => product.isActive).length} />}
+            {selectedCategory && (
+              <CategoryEdit
+                key={selectedCategory.id}
+                category={{
+                  ...selectedCategory,
+                  isActive: selectedCategory.isActive ?? true,
+                }}
+                availableProductCount={
+                  selectedCategory.products.filter(
+                    (product) => product.isActive,
+                  ).length
+                }
+              />
+            )}
           </div>
           <Button
             type="button"
