@@ -29,7 +29,7 @@ export function RenameItem({ id, name, kind, listId, onCancel }: { id: string; n
   }
   const inputId = `rename-${kind === "lista" ? "list" : "option"}-${id}`;
   return <div className="max-w-full">
-    <form className="space-y-2" noValidate onSubmit={handleSubmit(onSubmit)}>
+    <form className="space-y-2" noValidate onSubmit={handleSubmit(onSubmit, () => setMessage(""))}>
       <Label htmlFor={inputId}>Nombre de la {kind}</Label>
       <Input id={inputId} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? `${inputId}-error` : undefined} {...register("name")} />
       {errors.name && <p id={`${inputId}-error`} className="text-destructive text-sm">{errors.name.message}</p>}

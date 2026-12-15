@@ -93,6 +93,44 @@ describe("general option lists", () => {
     expect(await screen.findByText("Ya existe una lista con ese nombre.")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Toppings")).toBeInTheDocument();
   });
+  it("replaces an old list warning when a new name is too long", async () => {
+    mocks.create.mockReset().mockResolvedValue({ success: false, message: "Ya existe una lista con ese nombre." });
+    render(<OptionListWorkspace lists={[]} />);
+    const input = screen.getByLabelText("Nombre de la lista");
+    fireEvent.change(input, { target: { value: "Rellenos" } });
+    fireEvent.click(screen.getByRole("button", { name: "Crear lista" }));
+    expect(await screen.findByText("Ya existe una lista con ese nombre.")).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "a".repeat(51) } });
+    fireEvent.click(screen.getByRole("button", { name: "Crear lista" }));
+    expect(await screen.findByText(/más de 50 caracteres/)).toBeInTheDocument();
+    expect(screen.queryByText("Ya existe una lista con ese nombre.")).not.toBeInTheDocument();
+  });
+  it("replaces an old option warning when a new name is too long", async () => {
+    mocks.createOption.mockReset().mockResolvedValue({ success: false, message: "Ya existe una opción con ese nombre." });
+    render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos" }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Rellenos" }));
+    const input = screen.getByLabelText("Nombre de la opción para Rellenos");
+    fireEvent.change(input, { target: { value: "Chocolate" } });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar opción a Rellenos" }));
+    expect(await screen.findByText("Ya existe una opción con ese nombre.")).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "a".repeat(51) } });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar opción a Rellenos" }));
+    expect(await screen.findByText(/más de 50 caracteres/)).toBeInTheDocument();
+    expect(screen.queryByText("Ya existe una opción con ese nombre.")).not.toBeInTheDocument();
+  });
+  it("replaces an old rename warning when a new name is too long", async () => {
+    mocks.renameList.mockReset().mockResolvedValue({ success: false, message: "Ya existe una lista con ese nombre." });
+    render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos" }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Acciones de lista Rellenos" }));
+    const input = screen.getByDisplayValue("Rellenos");
+    fireEvent.change(input, { target: { value: "Toppings" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText("Ya existe una lista con ese nombre.")).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "a".repeat(51) } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText(/más de 50 caracteres/)).toBeInTheDocument();
+    expect(screen.queryByText("Ya existe una lista con ese nombre.")).not.toBeInTheDocument();
+  });
   it("discards an unsaved name when Abril cancels", () => {
     render(<OptionListWorkspace lists={[{ id: "a", name: "Rellenos" }]} />);
     fireEvent.click(screen.getByRole("button", { name: "Acciones de lista Rellenos" }));

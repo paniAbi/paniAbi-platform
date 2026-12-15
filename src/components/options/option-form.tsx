@@ -26,7 +26,7 @@ export function OptionForm({ listId, listName }: { listId: string; listName: str
     }
   }
   const inputId = `option-name-${listId}`;
-  return <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-3 space-y-2">
+  return <form onSubmit={handleSubmit(onSubmit, () => setMessage(""))} noValidate className="mt-3 space-y-2">
     <Label htmlFor={inputId}>Nombre de la opción para {listName}</Label>
     <Input id={inputId} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? `${inputId}-error` : undefined} {...register("name")} />
     {errors.name && <p id={`${inputId}-error`} className="text-destructive text-sm">{errors.name.message}</p>}

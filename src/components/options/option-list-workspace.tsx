@@ -56,7 +56,7 @@ export function OptionListWorkspace({ lists }: { lists: { id: string; name: stri
         </div>}
       </li>)}
     </ul>
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
+    <form onSubmit={handleSubmit(onSubmit, () => setMessage(""))} noValidate className="space-y-3">
       <Label htmlFor="option-list-name">Nombre de la lista</Label>
       <Input id="option-list-name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "option-list-name-error" : undefined} {...register("name")} />
       {errors.name && <p id="option-list-name-error" className="text-destructive text-sm">{errors.name.message}</p>}

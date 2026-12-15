@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Listas de opciones | paniAbi" };
 
 export default async function OptionListsPage() {
   await requireUser();

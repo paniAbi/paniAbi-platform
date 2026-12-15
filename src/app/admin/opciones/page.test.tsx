@@ -10,9 +10,12 @@ vi.mock("@/components/options/option-list-workspace", () => ({
       {list.options.map((option) => <span key={option.name}>{option.name}</span>)}
     </section>)}</div>,
 }));
-import OptionListsPage from "./page";
+import OptionListsPage, { metadata } from "./page";
 
 describe("general lists administration", () => {
+  it("gives the page a descriptive browser tab title", () => {
+    expect(metadata.title).toBe("Listas de opciones | paniAbi");
+  });
   it("requires login and orders both lists and their options alphabetically", async () => {
     mocks.findMany.mockResolvedValue([
       { id: "2", name: "Toppings", options: [{ id: "3", name: "Nueces" }] },
