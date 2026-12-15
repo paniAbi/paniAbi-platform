@@ -51,6 +51,12 @@ function isLocalDatabase(url: string | undefined) {
 }
 
 async function main() {
+  const exampleList = "TEST - Rellenos";
+  await prisma.optionList.upsert({
+    where: { normalizedName: normalizeCategoryName(exampleList) },
+    update: {},
+    create: { name: exampleList, normalizedName: normalizeCategoryName(exampleList) },
+  });
   const categoryIds = new Map<string, string>();
 
   for (const categoryName of categories) {
