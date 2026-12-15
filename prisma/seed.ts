@@ -96,6 +96,36 @@ async function main() {
   }
 
   if (isLocalDatabase(process.env.DATABASE_URL)) {
+    const exampleProductName = "TEST - Presentation cake";
+    const exampleProduct = await prisma.product.upsert({
+      where: { normalizedName: normalizeCategoryName(exampleProductName) },
+      update: {},
+      create: {
+        name: exampleProductName,
+        normalizedName: normalizeCategoryName(exampleProductName),
+        priceCents: 100000,
+      },
+    });
+    const examplePresentationName = "TEST - Small";
+    const normalizedPresentationName = normalizeCategoryName(
+      examplePresentationName,
+    );
+    await prisma.productPresentation.upsert({
+      where: {
+        productId_normalizedName: {
+          productId: exampleProduct.id,
+          normalizedName: normalizedPresentationName,
+        },
+      },
+      update: {},
+      create: {
+        productId: exampleProduct.id,
+        name: examplePresentationName,
+        normalizedName: normalizedPresentationName,
+        servings: 6.5,
+        units: 1,
+      },
+    });
     // Resets the test password on every run, so it always matches the README.
     const passwordHash = await hashPassword(TEST_ACCOUNT.password);
     await prisma.user.upsert({

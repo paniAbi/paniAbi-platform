@@ -18,8 +18,22 @@ model Product {
   isActive    Boolean   @default(true)
   categoryId  String?
   category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  presentations ProductPresentation[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+}
+
+model ProductPresentation {
+  id             String  @id @default(cuid())
+  productId      String
+  product        Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name           String
+  normalizedName String
+  isActive       Boolean @default(true)
+  servings       Float?
+  units          Int?
+
+  @@unique([productId, normalizedName])
 }
 
 model Category {
