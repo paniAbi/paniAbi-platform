@@ -7,6 +7,32 @@ vi.mock("@/app/admin/productos/presentation-actions", () => ({
 import { PresentationList } from "./presentation-list";
 
 describe("product presentations", () => {
+  it("shows whether a product has presentations without opening them", () => {
+    const one = {
+      id: "a",
+      name: "Chica",
+      isActive: true,
+      servings: null,
+      units: null,
+    };
+    const { rerender } = render(
+      <PresentationList productId="p1" presentations={[]} />,
+    );
+    expect(screen.getByText("Sin presentaciones")).toBeInTheDocument();
+    rerender(<PresentationList productId="p1" presentations={[one]} />);
+    expect(screen.getByText("1 presentación")).toBeInTheDocument();
+    rerender(
+      <PresentationList
+        productId="p1"
+        presentations={[
+          one,
+          { ...one, id: "b", name: "Grande", isActive: false },
+        ]}
+      />,
+    );
+    expect(screen.getByText("2 presentaciones")).toBeInTheDocument();
+    expect(screen.queryByText("Chica")).not.toBeInTheDocument();
+  });
   it("explains how to add the first presentation", () => {
     render(<PresentationList productId="p1" presentations={[]} />);
     fireEvent.click(

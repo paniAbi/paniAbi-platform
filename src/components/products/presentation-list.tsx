@@ -60,14 +60,21 @@ export function PresentationList({
   }
   return (
     <div className="mt-3 max-w-full">
-      <Button
-        type="button"
-        variant="outline"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        Tamaños y presentaciones
-      </Button>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button
+          type="button"
+          variant="outline"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          Tamaños y presentaciones
+        </Button>
+        <p className="text-subtle text-sm" aria-live="polite">
+          {presentations.length === 0
+            ? "Sin presentaciones"
+            : `${presentations.length} ${presentations.length === 1 ? "presentación" : "presentaciones"}`}
+        </p>
+      </div>
       {open && (
         <section
           aria-label="Tamaños y presentaciones"
