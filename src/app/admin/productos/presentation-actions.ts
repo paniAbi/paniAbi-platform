@@ -67,3 +67,60 @@ export async function createPresentation(
   revalidatePath("/admin/productos");
   return { success: true };
 }
+
+export async function updatePresentation(
+  productId: string,
+  id: string,
+  values: PresentationInput,
+): Promise<{ success: true } | { success: false; message: string }> {
+  if (!(await getCurrentUser()))
+    return {
+      success: false,
+      message: "Tenés que entrar para guardar cambios.",
+    };
+  const parsed = presentationSchema.safeParse(values);
+  if (!parsed.success)
+    return {
+      success: false,
+      message: parsed.error.issues[0]?.message ?? "Revisá los datos.",
+    };
+  if (
+    !z.string().cuid().safeParse(productId).success ||
+    !z.string().cuid().safeParse(id).success
+  )
+    return { success: false, message: "No encontramos esa presentación." };
+  const normalizedName = normalizeCategoryName(parsed.data.name);
+  try {
+    const existing = await prisma.productPresentation.findUnique({
+      where: { productId_normalizedName: { productId, normalizedName } },
+      select: { id: true },
+    });
+    if (existing && existing.id !== id)
+      return {
+        success: false,
+        message: "Este producto ya tiene una presentación con ese nombre.",
+      };
+    const result = await prisma.productPresentation.updateMany({
+      where: { id, productId },
+      data: { ...parsed.data, normalizedName },
+    });
+    if (result.count === 0)
+      return { success: false, message: "No encontramos esa presentación." };
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    )
+      return {
+        success: false,
+        message: "Este producto ya tiene una presentación con ese nombre.",
+      };
+    console.error(error);
+    return {
+      success: false,
+      message: "No se pudo guardar la presentación. Probá de nuevo.",
+    };
+  }
+  revalidatePath("/admin/productos");
+  return { success: true };
+}

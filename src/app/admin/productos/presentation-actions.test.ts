@@ -5,17 +5,97 @@ const mocks = vi.hoisted(() => ({
   product: vi.fn(),
   find: vi.fn(),
   create: vi.fn(),
+  updateMany: vi.fn(),
   revalidate: vi.fn(),
 }));
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser: mocks.user }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     product: { findUnique: mocks.product },
-    productPresentation: { findUnique: mocks.find, create: mocks.create },
+    productPresentation: {
+      findUnique: mocks.find,
+      create: mocks.create,
+      updateMany: mocks.updateMany,
+    },
   },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
-import { createPresentation } from "./presentation-actions";
+import { createPresentation, updatePresentation } from "./presentation-actions";
+
+describe("edit a product presentation", () => {
+  const productId = "cm12345678901234567890123";
+  const id = "cm12345678901234567890124";
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.user.mockResolvedValue({ id: "user" });
+    mocks.find.mockResolvedValue(null);
+    mocks.updateMany.mockResolvedValue({ count: 1 });
+  });
+  it("saves name and quantities together only for the selected product", async () => {
+    expect(
+      await updatePresentation(productId, id, {
+        name: "Grande",
+        servings: "8.5",
+        units: "2",
+      }),
+    ).toEqual({ success: true });
+    expect(mocks.updateMany).toHaveBeenCalledWith({
+      where: { id, productId },
+      data: {
+        name: "Grande",
+        normalizedName: "grande",
+        servings: 8.5,
+        units: 2,
+      },
+    });
+  });
+  it("allows its own normalized name but rejects another presentation's name", async () => {
+    mocks.find
+      .mockResolvedValueOnce({ id })
+      .mockResolvedValueOnce({ id: "other" });
+    expect(
+      (
+        await updatePresentation(productId, id, {
+          name: "CHICA",
+          servings: "",
+          units: "",
+        })
+      ).success,
+    ).toBe(true);
+    expect(
+      (
+        await updatePresentation(productId, id, {
+          name: "Chica",
+          servings: "",
+          units: "",
+        })
+      ).success,
+    ).toBe(false);
+    expect(mocks.updateMany).toHaveBeenCalledTimes(1);
+  });
+  it("requires sign in and rejects missing presentations", async () => {
+    mocks.user.mockResolvedValueOnce(null);
+    expect(
+      (
+        await updatePresentation(productId, id, {
+          name: "Chica",
+          servings: "",
+          units: "",
+        })
+      ).success,
+    ).toBe(false);
+    mocks.updateMany.mockResolvedValueOnce({ count: 0 });
+    expect(
+      (
+        await updatePresentation(productId, id, {
+          name: "Chica",
+          servings: "",
+          units: "",
+        })
+      ).success,
+    ).toBe(false);
+  });
+});
 
 describe("create a product presentation", () => {
   const productId = "cm12345678901234567890123";

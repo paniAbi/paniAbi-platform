@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createPresentation } from "@/app/admin/productos/presentation-actions";
+import { PresentationEdit } from "@/components/products/presentation-edit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,6 +31,7 @@ export function PresentationList({
 }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -65,6 +67,7 @@ export function PresentationList({
           type="button"
           variant="outline"
           aria-expanded={open}
+          data-presentations-toggle
           onClick={() => setOpen(!open)}
         >
           Tamaños y presentaciones
@@ -102,84 +105,113 @@ export function PresentationList({
                   {presentation.units !== null && (
                     <p>Unidades: {presentation.units}</p>
                   )}
+                  {editingId === presentation.id ? (
+                    <PresentationEdit
+                      productId={productId}
+                      presentation={presentation}
+                      onClose={() => setEditingId(null)}
+                      onSaved={() => {
+                        setEditingId(null);
+                        setMessage("Presentación actualizada.");
+                      }}
+                    />
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      data-edit-presentation
+                      aria-label={`Editar ${presentation.name}`}
+                      onClick={() => {
+                        setMessage("");
+                        setEditingId(presentation.id);
+                      }}
+                    >
+                      Editar
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
           )}
-          <form
-            className="space-y-3"
-            noValidate
-            onSubmit={handleSubmit(submit, () => setMessage(""))}
-          >
-            <div className="space-y-1">
-              <Label htmlFor={`${prefix}-name`}>
-                Nombre de la presentación
-              </Label>
-              <Input
-                id={`${prefix}-name`}
-                aria-invalid={Boolean(errors.name)}
-                aria-describedby={
-                  errors.name ? `${prefix}-name-error` : undefined
-                }
-                {...register("name")}
-              />
-              {errors.name && (
-                <p
-                  id={`${prefix}-name-error`}
-                  className="text-destructive text-sm"
-                >
-                  {errors.name.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor={`${prefix}-servings`}>Porciones (opcional)</Label>
-              <Input
-                id={`${prefix}-servings`}
-                type="number"
-                step="any"
-                min="0"
-                aria-invalid={Boolean(errors.servings)}
-                aria-describedby={
-                  errors.servings ? `${prefix}-servings-error` : undefined
-                }
-                {...register("servings")}
-              />
-              {errors.servings && (
-                <p
-                  id={`${prefix}-servings-error`}
-                  className="text-destructive text-sm"
-                >
-                  {errors.servings.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor={`${prefix}-units`}>Unidades (opcional)</Label>
-              <Input
-                id={`${prefix}-units`}
-                type="number"
-                step="1"
-                min="0"
-                aria-invalid={Boolean(errors.units)}
-                aria-describedby={
-                  errors.units ? `${prefix}-units-error` : undefined
-                }
-                {...register("units")}
-              />
-              {errors.units && (
-                <p
-                  id={`${prefix}-units-error`}
-                  className="text-destructive text-sm"
-                >
-                  {errors.units.message}
-                </p>
-              )}
-            </div>
-            <Button type="submit" disabled={isSubmitting}>
-              Agregar presentación
-            </Button>
-          </form>
+          {!editingId && (
+            <form
+              className="space-y-3"
+              noValidate
+              onSubmit={handleSubmit(submit, () => setMessage(""))}
+            >
+              <div className="space-y-1">
+                <Label htmlFor={`${prefix}-name`}>
+                  Nombre de la presentación
+                </Label>
+                <Input
+                  id={`${prefix}-name`}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={
+                    errors.name ? `${prefix}-name-error` : undefined
+                  }
+                  {...register("name")}
+                />
+                {errors.name && (
+                  <p
+                    id={`${prefix}-name-error`}
+                    className="text-destructive text-sm"
+                  >
+                    {errors.name.message}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor={`${prefix}-servings`}>
+                  Porciones (opcional)
+                </Label>
+                <Input
+                  id={`${prefix}-servings`}
+                  type="number"
+                  step="any"
+                  min="0"
+                  aria-invalid={Boolean(errors.servings)}
+                  aria-describedby={
+                    errors.servings ? `${prefix}-servings-error` : undefined
+                  }
+                  {...register("servings")}
+                />
+                {errors.servings && (
+                  <p
+                    id={`${prefix}-servings-error`}
+                    className="text-destructive text-sm"
+                  >
+                    {errors.servings.message}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor={`${prefix}-units`}>Unidades (opcional)</Label>
+                <Input
+                  id={`${prefix}-units`}
+                  type="number"
+                  step="1"
+                  min="0"
+                  aria-invalid={Boolean(errors.units)}
+                  aria-describedby={
+                    errors.units ? `${prefix}-units-error` : undefined
+                  }
+                  {...register("units")}
+                />
+                {errors.units && (
+                  <p
+                    id={`${prefix}-units-error`}
+                    className="text-destructive text-sm"
+                  >
+                    {errors.units.message}
+                  </p>
+                )}
+              </div>
+              <Button type="submit" disabled={isSubmitting}>
+                Agregar presentación
+              </Button>
+            </form>
+          )}
           <p aria-live="polite" className="text-status text-sm">
             {message}
           </p>

@@ -1,12 +1,128 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ create: vi.fn() }));
+const mocks = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn() }));
 vi.mock("@/app/admin/productos/presentation-actions", () => ({
   createPresentation: mocks.create,
+  updatePresentation: mocks.update,
 }));
 import { PresentationList } from "./presentation-list";
 
 describe("product presentations", () => {
+  it("protects an unfinished edit when leaving the product section", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const selectCategory = vi.fn();
+    render(
+      <>
+        <ul aria-label="Categorías">
+          <li>
+            <button onClick={selectCategory}>Budines</button>
+          </li>
+        </ul>
+        <PresentationList
+          productId="p1"
+          presentations={[
+            {
+              id: "a",
+              name: "Chica",
+              isActive: true,
+              servings: null,
+              units: null,
+            },
+          ]}
+        />
+      </>,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tamaños y presentaciones" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Editar Chica" }));
+    fireEvent.change(screen.getByLabelText("Nombre de la presentación"), {
+      target: { value: "Mediana" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Budines" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(selectCategory).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Nombre de la presentación")).toHaveValue(
+      "Mediana",
+    );
+    confirm.mockRestore();
+  });
+  it("keeps edited presentation values when saving fails", async () => {
+    mocks.update.mockReset().mockRejectedValueOnce(new Error("offline"));
+    render(
+      <PresentationList
+        productId="p1"
+        presentations={[
+          {
+            id: "a",
+            name: "Chica",
+            isActive: true,
+            servings: null,
+            units: null,
+          },
+        ]}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tamaños y presentaciones" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Editar Chica" }));
+    fireEvent.change(screen.getByLabelText("Nombre de la presentación"), {
+      target: { value: "Mediana" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(
+      await screen.findByText(
+        "No se pudo guardar la presentación. Probá de nuevo.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre de la presentación")).toHaveValue(
+      "Mediana",
+    );
+    expect(
+      screen.getByRole("button", { name: "Guardar cambios" }),
+    ).toBeEnabled();
+  });
+  it("edits name and quantities together and asks before discarding changes", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    mocks.update.mockReset().mockResolvedValue({ success: true });
+    render(
+      <PresentationList
+        productId="p1"
+        presentations={[
+          { id: "a", name: "Chica", isActive: true, servings: 2, units: null },
+        ]}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tamaños y presentaciones" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Editar Chica" }));
+    fireEvent.change(screen.getByLabelText("Nombre de la presentación"), {
+      target: { value: "Mediana" },
+    });
+    fireEvent.change(screen.getByLabelText("Porciones (opcional)"), {
+      target: { value: "4.5" },
+    });
+    fireEvent.change(screen.getByLabelText("Unidades (opcional)"), {
+      target: { value: "2" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar edición" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(screen.getByLabelText("Nombre de la presentación")).toHaveValue(
+      "Mediana",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(
+      await screen.findByText("Presentación actualizada."),
+    ).toBeInTheDocument();
+    expect(mocks.update).toHaveBeenCalledWith("p1", "a", {
+      name: "Mediana",
+      servings: "4.5",
+      units: "2",
+    });
+    confirm.mockRestore();
+  });
   it("shows whether a product has presentations without opening them", () => {
     const one = {
       id: "a",
