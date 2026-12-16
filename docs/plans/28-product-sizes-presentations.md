@@ -100,4 +100,4 @@ Ninguna por ahora.
 
 ## 11. Cambios después de la aprobación
 
-Ninguno.
+- **16/12/2026:** Se agregó junto a cada producto un indicador con la cantidad de presentaciones, o “Sin presentaciones”, para que Abril pueda identificarlos sin abrir cada uno.
