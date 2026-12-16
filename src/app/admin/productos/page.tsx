@@ -67,6 +67,9 @@ export default async function ProductsPage() {
             </span>
           </a>
           <div className="flex items-center gap-3">
+            <a className="text-brand text-sm underline" href="/admin/opciones">
+              Listas generales de opciones
+            </a>
             <span className="text-label text-xs font-medium tracking-[0.12em] uppercase">
               Inventario
             </span>
