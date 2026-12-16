@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({
   user: vi.fn(),
   product: vi.fn(),
   find: vi.fn(),
+  findFirst: vi.fn(),
+  count: vi.fn(),
   create: vi.fn(),
   updateMany: vi.fn(),
   revalidate: vi.fn(),
@@ -14,6 +16,8 @@ vi.mock("@/lib/prisma", () => ({
     product: { findUnique: mocks.product },
     productPresentation: {
       findUnique: mocks.find,
+      findFirst: mocks.findFirst,
+      count: mocks.count,
       create: mocks.create,
       updateMany: mocks.updateMany,
     },
@@ -29,7 +33,27 @@ describe("edit a product presentation", () => {
     vi.clearAllMocks();
     mocks.user.mockResolvedValue({ id: "user" });
     mocks.find.mockResolvedValue(null);
+    mocks.findFirst.mockResolvedValue({ isActive: true });
+    mocks.count.mockResolvedValue(2);
     mocks.updateMany.mockResolvedValue({ count: 1 });
+  });
+  it("requires confirmation before deactivating the last available presentation", async () => {
+    mocks.count.mockResolvedValue(1);
+    const values = {
+      name: "Chica",
+      servings: "",
+      units: "",
+      isActive: "false" as const,
+    };
+    expect(await updatePresentation(productId, id, values)).toMatchObject({
+      success: false,
+      requiresConfirmation: true,
+    });
+    expect(mocks.updateMany).not.toHaveBeenCalled();
+    expect(await updatePresentation(productId, id, values, true)).toEqual({
+      success: true,
+    });
+    expect(mocks.updateMany).toHaveBeenCalledTimes(1);
   });
   it("saves name and quantities together only for the selected product", async () => {
     expect(

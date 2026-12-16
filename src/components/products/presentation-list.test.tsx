@@ -8,6 +8,57 @@ vi.mock("@/app/admin/productos/presentation-actions", () => ({
 import { PresentationList } from "./presentation-list";
 
 describe("product presentations", () => {
+  it("warns before deactivating the final available presentation and keeps edits when cancelled", async () => {
+    mocks.update.mockReset().mockResolvedValue({ success: true });
+    render(
+      <PresentationList
+        productId="p1"
+        presentations={[
+          { id: "a", name: "Chica", isActive: true, servings: 2, units: null },
+          {
+            id: "b",
+            name: "Grande",
+            isActive: false,
+            servings: null,
+            units: null,
+          },
+        ]}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tamaños y presentaciones" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Editar Chica" }));
+    fireEvent.change(screen.getByLabelText("Nombre de la presentación"), {
+      target: { value: "Mediana" },
+    });
+    fireEvent.change(screen.getByLabelText("Disponibilidad"), {
+      target: { value: "false" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(
+      await screen.findByText(/producto se verá como no disponible/i),
+    ).toBeInTheDocument();
+    expect(mocks.update).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Seguir editando" }));
+    expect(screen.getByLabelText("Nombre de la presentación")).toHaveValue(
+      "Mediana",
+    );
+    expect(screen.getByLabelText("Disponibilidad")).toHaveValue("false");
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Confirmar y guardar" }),
+    );
+    expect(
+      await screen.findByText("Presentación actualizada."),
+    ).toBeInTheDocument();
+    expect(mocks.update).toHaveBeenCalledWith(
+      "p1",
+      "a",
+      { name: "Mediana", servings: "2", units: "", isActive: "false" },
+      true,
+    );
+  });
   it("saves availability and other edits together and allows reactivation", async () => {
     mocks.update.mockReset().mockResolvedValue({ success: true });
     const presentation = {
@@ -17,8 +68,15 @@ describe("product presentations", () => {
       servings: 2,
       units: 1,
     };
+    const other = {
+      id: "b",
+      name: "Grande",
+      isActive: true,
+      servings: null,
+      units: null,
+    };
     const { rerender } = render(
-      <PresentationList productId="p1" presentations={[presentation]} />,
+      <PresentationList productId="p1" presentations={[presentation, other]} />,
     );
     fireEvent.click(
       screen.getByRole("button", { name: "Tamaños y presentaciones" }),
@@ -43,7 +101,10 @@ describe("product presentations", () => {
     rerender(
       <PresentationList
         productId="p1"
-        presentations={[{ ...presentation, name: "Mediana", isActive: false }]}
+        presentations={[
+          { ...presentation, name: "Mediana", isActive: false },
+          other,
+        ]}
       />,
     );
     expect(screen.getByText("No disponible")).toBeInTheDocument();

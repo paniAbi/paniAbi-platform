@@ -67,6 +67,7 @@ export async function createPresentation(
     };
   }
   revalidatePath("/admin/productos");
+  revalidatePath("/");
   return { success: true };
 }
 
@@ -74,7 +75,11 @@ export async function updatePresentation(
   productId: string,
   id: string,
   values: PresentationEditInput,
-): Promise<{ success: true } | { success: false; message: string }> {
+  confirmedLast = false,
+): Promise<
+  | { success: true }
+  | { success: false; message: string; requiresConfirmation?: boolean }
+> {
   if (!(await getCurrentUser()))
     return {
       success: false,
@@ -93,6 +98,27 @@ export async function updatePresentation(
     return { success: false, message: "No encontramos esa presentación." };
   const normalizedName = normalizeCategoryName(parsed.data.name);
   try {
+    if (!parsed.data.isActive && !confirmedLast) {
+      const current = await prisma.productPresentation.findFirst({
+        where: { id, productId },
+        select: { isActive: true },
+      });
+      if (!current)
+        return { success: false, message: "No encontramos esa presentación." };
+      if (
+        current.isActive &&
+        (await prisma.productPresentation.count({
+          where: { productId, isActive: true },
+        })) === 1
+      ) {
+        return {
+          success: false,
+          requiresConfirmation: true,
+          message:
+            "Al desactivar la última presentación disponible, el producto se verá como no disponible en la página pública. Su disponibilidad propia no cambiará.",
+        };
+      }
+    }
     const existing = await prisma.productPresentation.findUnique({
       where: { productId_normalizedName: { productId, normalizedName } },
       select: { id: true },
@@ -124,5 +150,6 @@ export async function updatePresentation(
     };
   }
   revalidatePath("/admin/productos");
+  revalidatePath("/");
   return { success: true };
 }

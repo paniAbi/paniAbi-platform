@@ -109,6 +109,9 @@ export function PresentationList({
                     <PresentationEdit
                       productId={productId}
                       presentation={presentation}
+                      availableCount={
+                        presentations.filter((item) => item.isActive).length
+                      }
                       onClose={() => setEditingId(null)}
                       onSaved={() => {
                         setEditingId(null);
