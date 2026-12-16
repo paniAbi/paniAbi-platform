@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  presentationSchema,
-  type PresentationInput,
-  type PresentationValues,
+  presentationEditSchema,
+  type PresentationEditInput,
+  type PresentationEditValues,
 } from "@/lib/presentation-schema";
 
 export function PresentationEdit({
@@ -31,13 +31,14 @@ export function PresentationEdit({
     register,
     handleSubmit,
     formState: { errors, isSubmitting, isDirty },
-  } = useForm<PresentationInput, unknown, PresentationValues>({
-    resolver: zodResolver(presentationSchema),
+  } = useForm<PresentationEditInput, unknown, PresentationEditValues>({
+    resolver: zodResolver(presentationEditSchema),
     defaultValues: {
       name: presentation.name,
       servings:
         presentation.servings === null ? "" : String(presentation.servings),
       units: presentation.units === null ? "" : String(presentation.units),
+      isActive: String(presentation.isActive) as "true" | "false",
     },
   });
   const prefix = `edit-presentation-${presentation.id}`;
@@ -70,13 +71,14 @@ export function PresentationEdit({
       document.removeEventListener("click", guard, true);
     };
   }, [isDirty, onClose]);
-  async function submit(values: PresentationValues) {
+  async function submit(values: PresentationEditValues) {
     setMessage("");
     try {
       const result = await updatePresentation(productId, presentation.id, {
         name: values.name,
         servings: values.servings === null ? "" : String(values.servings),
         units: values.units === null ? "" : String(values.units),
+        isActive: values.isActive ? "true" : "false",
       });
       if (!result.success) {
         setMessage(result.message);
@@ -146,6 +148,17 @@ export function PresentationEdit({
             {errors.units.message}
           </p>
         )}
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor={`${prefix}-state`}>Disponibilidad</Label>
+        <select
+          id={`${prefix}-state`}
+          className="border-line w-full rounded-md border p-2"
+          {...register("isActive")}
+        >
+          <option value="true">Disponible</option>
+          <option value="false">No disponible</option>
+        </select>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={isSubmitting}>

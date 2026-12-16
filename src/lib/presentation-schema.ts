@@ -37,3 +37,8 @@ export const presentationSchema = z.object({
 
 export type PresentationInput = z.input<typeof presentationSchema>;
 export type PresentationValues = z.output<typeof presentationSchema>;
+export const presentationEditSchema = presentationSchema.extend({
+  isActive: z.enum(["true", "false"]).transform((value) => value === "true"),
+});
+export type PresentationEditInput = z.input<typeof presentationEditSchema>;
+export type PresentationEditValues = z.output<typeof presentationEditSchema>;

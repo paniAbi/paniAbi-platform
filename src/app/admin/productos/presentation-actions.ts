@@ -7,7 +7,9 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { normalizeCategoryName } from "@/lib/category-schema";
 import {
   presentationSchema,
+  presentationEditSchema,
   type PresentationInput,
+  type PresentationEditInput,
 } from "@/lib/presentation-schema";
 import { prisma } from "@/lib/prisma";
 
@@ -71,14 +73,14 @@ export async function createPresentation(
 export async function updatePresentation(
   productId: string,
   id: string,
-  values: PresentationInput,
+  values: PresentationEditInput,
 ): Promise<{ success: true } | { success: false; message: string }> {
   if (!(await getCurrentUser()))
     return {
       success: false,
       message: "Tenés que entrar para guardar cambios.",
     };
-  const parsed = presentationSchema.safeParse(values);
+  const parsed = presentationEditSchema.safeParse(values);
   if (!parsed.success)
     return {
       success: false,

@@ -8,6 +8,62 @@ vi.mock("@/app/admin/productos/presentation-actions", () => ({
 import { PresentationList } from "./presentation-list";
 
 describe("product presentations", () => {
+  it("saves availability and other edits together and allows reactivation", async () => {
+    mocks.update.mockReset().mockResolvedValue({ success: true });
+    const presentation = {
+      id: "a",
+      name: "Chica",
+      isActive: true,
+      servings: 2,
+      units: 1,
+    };
+    const { rerender } = render(
+      <PresentationList productId="p1" presentations={[presentation]} />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tamaños y presentaciones" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Editar Chica" }));
+    fireEvent.change(screen.getByLabelText("Disponibilidad"), {
+      target: { value: "false" },
+    });
+    fireEvent.change(screen.getByLabelText("Nombre de la presentación"), {
+      target: { value: "Mediana" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(
+      await screen.findByText("Presentación actualizada."),
+    ).toBeInTheDocument();
+    expect(mocks.update).toHaveBeenCalledWith("p1", "a", {
+      name: "Mediana",
+      servings: "2",
+      units: "1",
+      isActive: "false",
+    });
+    rerender(
+      <PresentationList
+        productId="p1"
+        presentations={[{ ...presentation, name: "Mediana", isActive: false }]}
+      />,
+    );
+    expect(screen.getByText("No disponible")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Editar Mediana" }));
+    expect(screen.getByLabelText("Porciones (opcional)")).toHaveValue(2);
+    expect(screen.getByLabelText("Unidades (opcional)")).toHaveValue(1);
+    fireEvent.change(screen.getByLabelText("Disponibilidad"), {
+      target: { value: "true" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(
+      await screen.findByText("Presentación actualizada."),
+    ).toBeInTheDocument();
+    expect(mocks.update).toHaveBeenLastCalledWith("p1", "a", {
+      name: "Mediana",
+      servings: "2",
+      units: "1",
+      isActive: "true",
+    });
+  });
   it("protects an unfinished edit when leaving the product section", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     const selectCategory = vi.fn();
@@ -120,6 +176,7 @@ describe("product presentations", () => {
       name: "Mediana",
       servings: "4.5",
       units: "2",
+      isActive: "true",
     });
     confirm.mockRestore();
   });

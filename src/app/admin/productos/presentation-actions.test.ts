@@ -37,6 +37,7 @@ describe("edit a product presentation", () => {
         name: "Grande",
         servings: "8.5",
         units: "2",
+        isActive: "false",
       }),
     ).toEqual({ success: true });
     expect(mocks.updateMany).toHaveBeenCalledWith({
@@ -46,6 +47,7 @@ describe("edit a product presentation", () => {
         normalizedName: "grande",
         servings: 8.5,
         units: 2,
+        isActive: false,
       },
     });
   });
@@ -59,6 +61,7 @@ describe("edit a product presentation", () => {
           name: "CHICA",
           servings: "",
           units: "",
+          isActive: "true",
         })
       ).success,
     ).toBe(true);
@@ -68,6 +71,7 @@ describe("edit a product presentation", () => {
           name: "Chica",
           servings: "",
           units: "",
+          isActive: "true",
         })
       ).success,
     ).toBe(false);
@@ -81,6 +85,7 @@ describe("edit a product presentation", () => {
           name: "Chica",
           servings: "",
           units: "",
+          isActive: "true",
         })
       ).success,
     ).toBe(false);
@@ -91,6 +96,7 @@ describe("edit a product presentation", () => {
           name: "Chica",
           servings: "",
           units: "",
+          isActive: "true",
         })
       ).success,
     ).toBe(false);
