@@ -7,7 +7,9 @@ const optionalQuantity = (whole: boolean) =>
     .refine(
       (value) => {
         if (!value) return true;
-        const number = Number(value);
+        if (!(whole ? /^\d+$/ : /^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/).test(value))
+          return false;
+        const number = Number(value.replace(",", "."));
         return (
           Number.isFinite(number) &&
           number > 0 &&
@@ -18,7 +20,11 @@ const optionalQuantity = (whole: boolean) =>
         ? "Ingresá una cantidad de unidades entera y mayor que cero."
         : "Ingresá una cantidad de porciones mayor que cero.",
     )
-    .transform((value) => (value ? Number(value) : null));
+    .refine(
+      (value) => !whole || !value || Number(value) <= 2147483647,
+      "La cantidad de unidades no puede superar 2.147.483.647.",
+    )
+    .transform((value) => (value ? Number(value.replace(",", ".")) : null));
 
 export const presentationSchema = z.object({
   name: z

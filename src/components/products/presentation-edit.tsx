@@ -41,7 +41,9 @@ export function PresentationEdit({
     defaultValues: {
       name: presentation.name,
       servings:
-        presentation.servings === null ? "" : String(presentation.servings),
+        presentation.servings === null
+          ? ""
+          : String(presentation.servings).replace(".", ","),
       units: presentation.units === null ? "" : String(presentation.units),
       isActive: String(presentation.isActive) as "true" | "false",
     },
@@ -141,9 +143,8 @@ export function PresentationEdit({
           <Label htmlFor={`${prefix}-servings`}>Porciones (opcional)</Label>
           <Input
             id={`${prefix}-servings`}
-            type="number"
-            min="0"
-            step="any"
+            type="text"
+            inputMode="decimal"
             aria-invalid={Boolean(errors.servings)}
             aria-describedby={
               errors.servings ? `${prefix}-servings-error` : undefined
@@ -163,9 +164,8 @@ export function PresentationEdit({
           <Label htmlFor={`${prefix}-units`}>Unidades (opcional)</Label>
           <Input
             id={`${prefix}-units`}
-            type="number"
-            min="0"
-            step="1"
+            type="text"
+            inputMode="numeric"
             aria-invalid={Boolean(errors.units)}
             aria-describedby={
               errors.units ? `${prefix}-units-error` : undefined

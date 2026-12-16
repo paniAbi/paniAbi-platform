@@ -170,9 +170,8 @@ export function PresentationList({
                 </Label>
                 <Input
                   id={`${prefix}-servings`}
-                  type="number"
-                  step="any"
-                  min="0"
+                  type="text"
+                  inputMode="decimal"
                   aria-invalid={Boolean(errors.servings)}
                   aria-describedby={
                     errors.servings ? `${prefix}-servings-error` : undefined
@@ -192,9 +191,8 @@ export function PresentationList({
                 <Label htmlFor={`${prefix}-units`}>Unidades (opcional)</Label>
                 <Input
                   id={`${prefix}-units`}
-                  type="number"
-                  step="1"
-                  min="0"
+                  type="text"
+                  inputMode="numeric"
                   aria-invalid={Boolean(errors.units)}
                   aria-describedby={
                     errors.units ? `${prefix}-units-error` : undefined

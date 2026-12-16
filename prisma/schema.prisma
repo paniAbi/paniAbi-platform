@@ -32,6 +32,8 @@ model ProductPresentation {
   isActive       Boolean @default(true)
   servings       Float?
   units          Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
 
   @@unique([productId, normalizedName])
 }

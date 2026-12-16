@@ -8,6 +8,66 @@ vi.mock("@/app/admin/productos/presentation-actions", () => ({
 import { PresentationList } from "./presentation-list";
 
 describe("product presentations", () => {
+  it("keeps invalid servings when adding and accepts a decimal comma", async () => {
+    mocks.create.mockReset().mockResolvedValue({ success: true });
+    render(<PresentationList productId="p1" presentations={[]} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tamaños y presentaciones" }),
+    );
+    fireEvent.change(screen.getByLabelText("Nombre de la presentación"), {
+      target: { value: "Chica" },
+    });
+    const input = screen.getByLabelText("Porciones (opcional)");
+    fireEvent.change(input, { target: { value: "1-2" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Agregar presentación" }),
+    );
+    expect(
+      await screen.findByText(
+        "Ingresá una cantidad de porciones mayor que cero.",
+      ),
+    ).toBeInTheDocument();
+    expect(input).toHaveValue("1-2");
+    expect(mocks.create).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "2,5" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Agregar presentación" }),
+    );
+    expect(
+      await screen.findByText("Presentación agregada."),
+    ).toBeInTheDocument();
+    expect(mocks.create).toHaveBeenCalledWith("p1", {
+      name: "Chica",
+      servings: "2.5",
+      units: "",
+    });
+  });
+  it("keeps invalid units instead of replacing the saved quantity", async () => {
+    mocks.update.mockReset();
+    render(
+      <PresentationList
+        productId="p1"
+        presentations={[
+          { id: "a", name: "Chica", isActive: true, servings: 2.5, units: 12 },
+        ]}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tamaños y presentaciones" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Editar Chica" }));
+    expect(screen.getByLabelText("Porciones (opcional)")).toHaveValue("2,5");
+    const input = screen.getByLabelText("Unidades (opcional)");
+    fireEvent.change(input, { target: { value: "10-12" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(
+      await screen.findByText(
+        "Ingresá una cantidad de unidades entera y mayor que cero.",
+      ),
+    ).toBeInTheDocument();
+    expect(input).toHaveValue("10-12");
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
   it("warns before deactivating the final available presentation and keeps edits when cancelled", async () => {
     mocks.update.mockReset().mockResolvedValue({ success: true });
     render(
@@ -109,8 +169,8 @@ describe("product presentations", () => {
     );
     expect(screen.getByText("No disponible")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Editar Mediana" }));
-    expect(screen.getByLabelText("Porciones (opcional)")).toHaveValue(2);
-    expect(screen.getByLabelText("Unidades (opcional)")).toHaveValue(1);
+    expect(screen.getByLabelText("Porciones (opcional)")).toHaveValue("2");
+    expect(screen.getByLabelText("Unidades (opcional)")).toHaveValue("1");
     fireEvent.change(screen.getByLabelText("Disponibilidad"), {
       target: { value: "true" },
     });
@@ -332,7 +392,7 @@ describe("product presentations", () => {
     expect(screen.getByLabelText("Nombre de la presentación")).toHaveValue(
       "Chica",
     );
-    expect(screen.getByLabelText("Porciones (opcional)")).toHaveValue(2.5);
+    expect(screen.getByLabelText("Porciones (opcional)")).toHaveValue("2.5");
     fireEvent.click(
       screen.getByRole("button", { name: "Agregar presentación" }),
     );
