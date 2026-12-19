@@ -100,5 +100,3 @@ Ninguna por ahora. Flor propone que, para ordenar en la administración, un prod
 ## 11. Cambios después de la aprobación
 
 - **19/12/2026:** Se agregan la separación visual y el destaque de los productos, el orden por disponibilidad, la aclaración cuando no hay presentaciones disponibles y la ubicación visible de la confirmación del precio, a partir de las pruebas de Flor y la revisión de Mauricio.
-
-
