@@ -15,6 +15,8 @@ Tarjeta de Trello: https://trello.com/c/UcSpZ7xJ
 | Consulta la lista de productos | Cada producto se distingue visualmente y muestra su nombre en negrita y un poco más grande, junto con su precio y estado “Disponible” o “No disponible”. |
 | Consulta productos de una categoría | Primero ve los disponibles y después los no disponibles, cada grupo en orden alfabético: “Alfajor” y “Budín” disponibles antes que “Arrollado” no disponible. |
 | El producto está marcado disponible, pero todas sus presentaciones están no disponibles | Se muestra entre los no disponibles, con una aclaración de que es por sus presentaciones. La disponibilidad elegida para el producto no cambia; se conserva la regla de la tarjeta 28. |
+| Reactiva una presentación de un producto disponible | Si ahora tiene al menos una presentación disponible, el producto vuelve a aparecer entre los disponibles y desaparece la aclaración. |
+| Marca el producto como no disponible | Aparece entre los no disponibles por su estado propio y no muestra la aclaración de que se debe a las presentaciones. |
 | Abre “Editar producto” | Ve un título como “Editar: Budín de limón” y los valores actuales de nombre, precio, categoría y disponibilidad, todos juntos. |
 | El producto tiene tamaños o presentaciones | Encuentra la sección “Tamaños y presentaciones”, que funciona como establece la tarjeta 28. Cada presentación tiene su propio guardado. |
 | Pasa entre la edición del producto y una presentación con cambios sin guardar | Ve un aviso y puede seguir editando o descartar los cambios pendientes antes de pasar a la otra parte. |
@@ -34,11 +36,15 @@ Se reúnen las opciones existentes de edición, categoría y disponibilidad en u
 
 **Avisos coincidentes:** si Abril cambia el precio y además elige una categoría desactivada, mostrar una sola confirmación con ambas cosas. Por ejemplo: “Precio: de $10.000 a $12.000. Categoría: Tortas de temporada — desactivada. El producto no se verá en la página pública mientras esté en esta categoría; su disponibilidad individual no cambiará”. Puede volver a editar sin guardar o confirmar y guardar los cambios del producto.
 
+### Impacto en la interfaz
+
+Hoy es difícil distinguir cada producto de sus acciones y saber si un cambio de precio ya quedó guardado. La lista destacará el nombre, el precio y el estado de cada producto y separará los productos visualmente. Al editar, el título identificará el producto y los cuatro datos compartirán un guardado; las presentaciones conservarán su guardado y se avisará si hay cambios pendientes al pasar de una parte a otra. La confirmación de precio será visible en computadora y celular. Comprobaremos que se identifique el producto correcto, que las acciones y los avisos se entiendan y que los nombres largos y los controles sigan siendo legibles.
+
 ## 4. Qué vamos a probar
 
 - [ ] Ver los productos visualmente separados, con nombres destacados, precio y estados “Disponible” y “No disponible” expresados claramente.
 - [ ] Ordenar primero los productos disponibles y después los no disponibles, cada grupo alfabéticamente en cada categoría.
-- [ ] Si todas las presentaciones de un producto marcado disponible están no disponibles, mostrarlo entre los no disponibles y explicar el motivo sin cambiar su estado propio; comprobar qué ocurre al reactivar una presentación o desactivar el producto.
+- [ ] Si todas las presentaciones de un producto marcado disponible están no disponibles, mostrarlo entre los no disponibles y explicar el motivo sin cambiar su estado propio; al reactivar una presentación, comprobar que vuelve al grupo de disponibles y desaparece la aclaración; al marcar el producto como no disponible, comprobar que permanece en el grupo de no disponibles sin la aclaración de las presentaciones.
 - [ ] Mostrar la confirmación del precio en un lugar visible en computadora y celular, con ambos precios y las opciones para confirmar y guardar o seguir editando, sin dar a entender que ya se guardó.
 - [ ] Encontrar “Tamaños y presentaciones” al editar un producto; comprobar que sus datos y estados se conservan y que también se puede usar un producto sin presentaciones.
 - [ ] Comprobar que la edición de una presentación conserva sus avisos y su disponibilidad según la tarjeta 28, incluidos el aviso al desactivar la última presentación disponible y la visibilidad pública del producto.
@@ -76,6 +82,8 @@ Se reúnen las opciones existentes de edición, categoría y disponibilidad en u
 4. Mostrar claramente los estados de disponibilidad y los avisos para categorías desactivadas.
 5. Mantener accesible “Tamaños y presentaciones” como en la tarjeta 28 y avisar sobre cambios sin guardar al pasar entre una parte y la otra.
 
+6. Separar visualmente los productos de la lista y ordenarlos por disponibilidad, con una aclaración cuando ninguna presentación está disponible.
+
 ## 7. Información nueva para guardar
 
 No. Se utilizan los datos existentes del producto, el estado de categoría previsto en la tarjeta 21 y los tamaños y presentaciones de la tarjeta 28.
@@ -95,8 +103,10 @@ No. Se utilizan los datos existentes del producto, el estado de categoría previ
 
 ## 10. Preguntas abiertas para Abril
 
-Ninguna por ahora. Flor propone que, para ordenar en la administración, un producto sin presentaciones disponibles aparezca entre los no disponibles con una aclaración; queda para revisión de Mauricio.
+Ninguna.
 
 ## 11. Cambios después de la aprobación
 
 - **19/12/2026:** Se agregan la separación visual y el destaque de los productos, el orden por disponibilidad, la aclaración cuando no hay presentaciones disponibles y la ubicación visible de la confirmación del precio, a partir de las pruebas de Flor y la revisión de Mauricio.
+
+- **22/12/2026:** Se confirma la aclaración para productos sin presentaciones disponibles, se detallan los cambios al reactivar una presentación o marcar el producto como no disponible y se agrega un paso para la lista, según la revisión de Mauricio. Se incorpora el impacto en la interfaz para orientar su comprobación.
