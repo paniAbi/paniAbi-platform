@@ -11,7 +11,22 @@ export const dynamic = "force-dynamic";
 // back on.
 const listedProduct = {
   orderBy: { name: "asc" },
-  select: { id: true, name: true, priceCents: true, isActive: true },
+  select: {
+    id: true,
+    name: true,
+    priceCents: true,
+    isActive: true,
+    presentations: {
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        isActive: true,
+        servings: true,
+        units: true,
+      },
+    },
+  },
 } as const;
 
 export default async function ProductsPage() {
@@ -23,6 +38,7 @@ export default async function ProductsPage() {
       select: {
         id: true,
         name: true,
+        isActive: true,
         products: listedProduct,
       },
     }),
@@ -51,6 +67,9 @@ export default async function ProductsPage() {
             </span>
           </a>
           <div className="flex items-center gap-3">
+            <a className="text-brand text-sm underline" href="/admin/opciones">
+              Listas generales de opciones
+            </a>
             <span className="text-label text-xs font-medium tracking-[0.12em] uppercase">
               Inventario
             </span>

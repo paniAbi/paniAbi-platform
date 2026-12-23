@@ -51,6 +51,30 @@ function isLocalDatabase(url: string | undefined) {
 }
 
 async function main() {
+  const exampleList = "TEST - Rellenos";
+  const savedExampleList = await prisma.optionList.upsert({
+    where: { normalizedName: normalizeCategoryName(exampleList) },
+    update: {},
+    create: {
+      name: exampleList,
+      normalizedName: normalizeCategoryName(exampleList),
+    },
+  });
+  const exampleOption = "TEST - Dulce de leche";
+  await prisma.option.upsert({
+    where: {
+      listId_normalizedName: {
+        listId: savedExampleList.id,
+        normalizedName: normalizeCategoryName(exampleOption),
+      },
+    },
+    update: {},
+    create: {
+      listId: savedExampleList.id,
+      name: exampleOption,
+      normalizedName: normalizeCategoryName(exampleOption),
+    },
+  });
   const categoryIds = new Map<string, string>();
 
   for (const categoryName of categories) {
@@ -62,6 +86,18 @@ async function main() {
     });
     categoryIds.set(categoryName, savedCategory.id);
   }
+
+  // An invented inactive category makes both states available for local trials.
+  const inactiveCategory = "TEST - Seasonal treats";
+  await prisma.category.upsert({
+    where: { normalizedName: normalizeCategoryName(inactiveCategory) },
+    update: {},
+    create: {
+      name: inactiveCategory,
+      normalizedName: normalizeCategoryName(inactiveCategory),
+      isActive: false,
+    },
+  });
 
   for (const product of products) {
     const { categoryName, isActive = true, ...productData } = product;
@@ -84,6 +120,36 @@ async function main() {
   }
 
   if (isLocalDatabase(process.env.DATABASE_URL)) {
+    const exampleProductName = "TEST - Presentation cake";
+    const exampleProduct = await prisma.product.upsert({
+      where: { normalizedName: normalizeCategoryName(exampleProductName) },
+      update: {},
+      create: {
+        name: exampleProductName,
+        normalizedName: normalizeCategoryName(exampleProductName),
+        priceCents: 100000,
+      },
+    });
+    const examplePresentationName = "TEST - Small";
+    const normalizedPresentationName = normalizeCategoryName(
+      examplePresentationName,
+    );
+    await prisma.productPresentation.upsert({
+      where: {
+        productId_normalizedName: {
+          productId: exampleProduct.id,
+          normalizedName: normalizedPresentationName,
+        },
+      },
+      update: {},
+      create: {
+        productId: exampleProduct.id,
+        name: examplePresentationName,
+        normalizedName: normalizedPresentationName,
+        servings: 6.5,
+        units: 1,
+      },
+    });
     // Resets the test password on every run, so it always matches the README.
     const passwordHash = await hashPassword(TEST_ACCOUNT.password);
     await prisma.user.upsert({

@@ -3,6 +3,10 @@ import type { CategoryListItem } from "@/components/products/category-list";
 import { ProductAvailability } from "@/components/products/product-availability";
 import { ProductCategoryChange } from "@/components/products/product-category-change";
 import { ProductEdit } from "@/components/products/product-edit";
+import {
+  PresentationList,
+  type Presentation,
+} from "@/components/products/presentation-list";
 import { Card, CardContent } from "@/components/ui/card";
 import { UnavailableMark } from "@/components/products/unavailable-mark";
 import { formatPesos } from "@/lib/format-money";
@@ -12,6 +16,7 @@ export type ProductListItem = {
   name: string;
   priceCents: number;
   isActive: boolean;
+  presentations?: Presentation[];
 };
 
 type ProductListProps = {
@@ -69,6 +74,10 @@ export function ProductList({
                       categories={categories}
                     />
                     <ProductEdit product={product} />
+                    <PresentationList
+                      productId={product.id}
+                      presentations={product.presentations ?? []}
+                    />
                   </>
                 )}
               </div>

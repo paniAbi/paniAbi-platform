@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { CategoryForm } from "@/components/products/category-form";
+import { CategoryEdit } from "@/components/products/category-edit";
 import {
   CategoryList,
   type CategoryListItem,
@@ -72,6 +73,20 @@ export function ProductWorkspace({
             <h1 className="font-display text-ink text-3xl sm:text-4xl">
               {categoryName}
             </h1>
+            {selectedCategory && (
+              <CategoryEdit
+                key={selectedCategory.id}
+                category={{
+                  ...selectedCategory,
+                  isActive: selectedCategory.isActive ?? true,
+                }}
+                availableProductCount={
+                  selectedCategory.products.filter(
+                    (product) => product.isActive,
+                  ).length
+                }
+              />
+            )}
           </div>
           <Button
             type="button"
@@ -94,6 +109,7 @@ export function ProductWorkspace({
               <ProductForm
                 categoryId={selectedCategoryId}
                 categoryName={categoryName}
+                categoryIsActive={selectedCategory?.isActive ?? true}
               />
             </CardContent>
           </Card>
