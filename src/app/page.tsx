@@ -86,7 +86,7 @@ export default async function HomePage() {
                     key={product.id}
                     className={`flex items-baseline justify-between gap-4 py-4 ${available ? "text-ink" : "text-quiet"}`}
                   >
-                    <span className="min-w-0 truncate font-medium">
+                    <span className="min-w-0 break-words font-medium">
                       {product.name}
                     </span>
                     {!available && (
