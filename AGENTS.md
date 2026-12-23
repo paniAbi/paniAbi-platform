@@ -165,7 +165,11 @@ Nothing reaches `main` without his approval.
   (`TEST - ...`), locally or in previews. Locally, log in with the invented
   account `abril-prueba` / `paniabi-prueba` from `prisma/seed.ts`.
 - Never create accounts or change passwords, and never run
-  `npm run admin:password`: only Juan does, by hand.
+  `npm run admin:password`: only Juan does, by hand. This covers the real
+  accounts on Neon (the live site and the previews). The one exception is
+  the invented local account `abril-prueba`: `npm run db:local` creates it
+  or resets it to `paniabi-prueba` on your computer's database, and running
+  it is always allowed.
 
 ## Never
 
