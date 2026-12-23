@@ -53,7 +53,22 @@ describe("ProductsPage", () => {
 
     const product = {
       orderBy: { name: "asc" },
-      select: { id: true, name: true, priceCents: true, isActive: true },
+      select: {
+        id: true,
+        name: true,
+        priceCents: true,
+        isActive: true,
+        presentations: {
+          orderBy: { name: "asc" },
+          select: {
+            id: true,
+            name: true,
+            isActive: true,
+            servings: true,
+            units: true,
+          },
+        },
+      },
     };
     expect(mocks.findProducts).toHaveBeenCalledWith({
       where: { categoryId: null },

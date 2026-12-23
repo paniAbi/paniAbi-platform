@@ -11,7 +11,13 @@ export const metadata = { title: "paniAbi" };
 // "No disponible" (Mauricio's decision, 16/11/2026).
 const visibleProduct = {
   orderBy: { name: "asc" },
-  select: { id: true, name: true, priceCents: true, isActive: true },
+  select: {
+    id: true,
+    name: true,
+    priceCents: true,
+    isActive: true,
+    presentations: { select: { isActive: true } },
+  },
 } as const;
 
 // The public view for customers: read-only, no login. A minimal list for now;
@@ -68,24 +74,32 @@ export default async function HomePage() {
               aria-labelledby={`group-${group.id}`}
               className="divide-line-row divide-y"
             >
-              {group.products.map((product) => (
-                <li
-                  key={product.id}
-                  className={`flex items-baseline justify-between gap-4 py-4 ${product.isActive ? "text-ink" : "text-quiet"}`}
-                >
-                  <span className="min-w-0 truncate font-medium">
-                    {product.name}
-                  </span>
-                  {!product.isActive && (
-                    <span className="shrink-0">
-                      <UnavailableMark />
+              {group.products.map((product) => {
+                const available =
+                  product.isActive &&
+                  (product.presentations.length === 0 ||
+                    product.presentations.some(
+                      (presentation) => presentation.isActive,
+                    ));
+                return (
+                  <li
+                    key={product.id}
+                    className={`flex items-baseline justify-between gap-4 py-4 ${available ? "text-ink" : "text-quiet"}`}
+                  >
+                    <span className="min-w-0 truncate font-medium">
+                      {product.name}
                     </span>
-                  )}
-                  <span className="ml-auto shrink-0 font-medium tabular-nums">
-                    {formatPesos(product.priceCents)}
-                  </span>
-                </li>
-              ))}
+                    {!available && (
+                      <span className="shrink-0">
+                        <UnavailableMark />
+                      </span>
+                    )}
+                    <span className="ml-auto shrink-0 font-medium tabular-nums">
+                      {formatPesos(product.priceCents)}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))}
