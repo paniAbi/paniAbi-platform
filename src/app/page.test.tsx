@@ -235,6 +235,25 @@ describe("HomePage (public view)", () => {
     ]);
   });
 
+  it("keeps long names readable with their own price and availability", async () => {
+    const longName = "Torta de chocolate con dulce de leche y frutillas";
+    const unbrokenName = "Supercalifragilisticoextraordinariamente";
+    mocks.findProducts.mockResolvedValue([
+      { ...budin, name: longName, isActive: false },
+      { ...chocotorta, name: unbrokenName },
+    ]);
+    render(await HomePage());
+
+    const name = screen.getByText(longName);
+    const row = name.closest("li")!;
+    expect(within(row).getByText("No disponible")).toBeInTheDocument();
+    expect(within(row).getByText(/850/)).toBeInTheDocument();
+    expect(within(row).queryByText(/35\.000/)).not.toBeInTheDocument();
+    for (const productName of [name, screen.getByText(unbrokenName)]) {
+      expect(productName).not.toHaveClass("truncate");
+      expect(productName).toHaveClass("break-words");
+    }
+  });
   it("names the tab after the bakery", () => {
     expect(metadata.title).toBe("paniAbi");
   });
