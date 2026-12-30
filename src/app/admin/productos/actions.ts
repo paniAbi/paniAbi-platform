@@ -105,12 +105,18 @@ export async function updateProduct(
   try {
     const duplicate = await findDuplicate();
     if (duplicate) return duplicateResult(duplicate.category?.name);
+    if (parsed.data.categoryId) {
+      const category = await prisma.category.findUnique({ where: { id: parsed.data.categoryId } });
+      if (!category) return { success: false, message: "No encontramos esa categoría." };
+    }
     await prisma.product.update({
       where: { id: productId },
       data: {
         name: parsed.data.name,
         normalizedName,
         priceCents: Math.round(parsed.data.pricePesos * 100),
+        ...(parsed.data.categoryId !== undefined && { categoryId: parsed.data.categoryId }),
+        ...(parsed.data.isActive !== undefined && { isActive: parsed.data.isActive }),
       },
     });
   } catch (error) {

@@ -175,33 +175,15 @@ describe("ProductList", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("lets Abril switch each product's availability from the list", () => {
-    render(
-      <ProductList
-        products={[
-          { id: "p1", name: "Budín", priceCents: 85000, isActive: true },
-          {
-            id: "p2",
-            name: "Chocotorta",
-            priceCents: 3500000,
-            isActive: false,
-          },
-        ]}
-        categories={[]}
-        currentCategoryId={null}
-      />,
-    );
-
+  it("lets Abril edit each product's availability in its own editor", () => {
+    render(<ProductList products={[
+      { id: "p1", name: "Budín", priceCents: 85000, isActive: true },
+      { id: "p2", name: "Chocotorta", priceCents: 3500000, isActive: false },
+    ]} categories={[]} currentCategoryId={null} />);
     const [available, unavailable] = screen.getAllByRole("listitem");
-    expect(
-      within(available).getByRole("button", {
-        name: "Marcar como no disponible",
-      }),
-    ).toBeInTheDocument();
-    expect(
-      within(unavailable).getByRole("button", {
-        name: "Marcar como disponible",
-      }),
-    ).toBeInTheDocument();
+    fireEvent.click(within(available).getByRole("button", { name: "Editar Budín" }));
+    expect(within(available).getByLabelText("Disponibilidad")).toHaveValue("available");
+    fireEvent.click(within(unavailable).getByRole("button", { name: "Editar Chocotorta" }));
+    expect(within(unavailable).getByLabelText("Disponibilidad")).toHaveValue("unavailable");
   });
 });
