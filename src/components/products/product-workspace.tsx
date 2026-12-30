@@ -120,7 +120,7 @@ export function ProductWorkspace({
         {moveNotice && (
           <div role="status" className="border-line mb-4 flex flex-wrap items-center gap-3 rounded-md border p-4">
             <p>Producto guardado. Ahora está en {moveNotice.categoryName}.</p>
-            <Button type="button" variant="outline" onClick={() => selectCategory(moveNotice.categoryId)}>
+            <Button type="button" variant="outline" className="border-brand text-brand hover:bg-mist h-10 border-2 bg-white px-4" onClick={() => selectCategory(moveNotice.categoryId)}>
               Ir a {moveNotice.categoryName}
             </Button>
           </div>
