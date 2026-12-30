@@ -10,6 +10,16 @@ export const categoryFormSchema = z.object({
 
 export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
 
+export const categoryEditSchema = categoryFormSchema.extend({
+  name: categoryFormSchema.shape.name.refine(
+    (name) => /[\p{L}\p{N}]/u.test(name),
+    "Ingresá un nombre con letras o números.",
+  ),
+  isActive: z.boolean(),
+});
+
+export type CategoryEditValues = z.infer<typeof categoryEditSchema>;
+
 export function normalizeCategoryName(name: string) {
   return name
     .normalize("NFD")

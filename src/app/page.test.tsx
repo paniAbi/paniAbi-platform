@@ -19,14 +19,22 @@ const budin = {
   name: "Budín de limón",
   priceCents: 85000,
   isActive: true,
+  presentations: [],
 };
 const chocotorta = {
   id: "p2",
   name: "Chocotorta",
   priceCents: 3500000,
   isActive: true,
+  presentations: [],
 };
-const scone = { id: "p3", name: "Scone", priceCents: 380000, isActive: true };
+const scone = {
+  id: "p3",
+  name: "Scone",
+  priceCents: 380000,
+  isActive: true,
+  presentations: [],
+};
 
 // "Budín de limón$ 850": Intl separates the price with a no-break space.
 function productsIn(listName: string) {
@@ -36,6 +44,37 @@ function productsIn(listName: string) {
 }
 
 describe("HomePage (public view)", () => {
+  it("shows products unavailable only when their own status or all presentations are unavailable", async () => {
+    mocks.findProducts.mockResolvedValue([
+      { ...budin, name: "Sin presentaciones", presentations: [] },
+      {
+        ...budin,
+        id: "p2",
+        name: "Una disponible",
+        presentations: [{ isActive: false }, { isActive: true }],
+      },
+      {
+        ...budin,
+        id: "p3",
+        name: "Ninguna disponible",
+        presentations: [{ isActive: false }],
+      },
+      {
+        ...budin,
+        id: "p4",
+        name: "Producto desactivado",
+        isActive: false,
+        presentations: [{ isActive: true }],
+      },
+    ]);
+    render(await HomePage());
+    expect(productsIn("Otros productos")).toEqual([
+      "Sin presentaciones$ 850",
+      "Una disponible$ 850",
+      "Ninguna disponibleNo disponible$ 850",
+      "Producto desactivadoNo disponible$ 850",
+    ]);
+  });
   beforeEach(() => {
     mocks.findCategories.mockReset().mockResolvedValue([]);
     mocks.findProducts.mockReset().mockResolvedValue([]);
@@ -102,7 +141,13 @@ describe("HomePage (public view)", () => {
 
     const visible = {
       orderBy: { name: "asc" },
-      select: { id: true, name: true, priceCents: true, isActive: true },
+      select: {
+        id: true,
+        name: true,
+        priceCents: true,
+        isActive: true,
+        presentations: { select: { isActive: true } },
+      },
     };
     expect(mocks.findProducts).toHaveBeenCalledWith({
       where: { categoryId: null },
@@ -135,11 +180,53 @@ describe("HomePage (public view)", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("hides inactive categories and their products, then shows them again when reactivated", async () => {
+    const categories = [
+      {
+        id: "c1",
+        name: "Tortas",
+        isActive: false,
+        products: [chocotorta, { ...budin, isActive: false }],
+      },
+      { id: "c2", name: "Budines", isActive: true, products: [budin] },
+    ];
+    mocks.findCategories.mockImplementation(
+      async ({ where }: { where?: { isActive?: boolean } }) =>
+        categories.filter(
+          (category) =>
+            where?.isActive === undefined ||
+            category.isActive === where.isActive,
+        ),
+    );
+    mocks.findProducts.mockResolvedValue([scone]);
+    const view = render(await HomePage());
+    expect(
+      screen.queryByRole("heading", { name: "Tortas" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Chocotorta")).not.toBeInTheDocument();
+    expect(productsIn("Otros productos")).toEqual(["Scone$ 3.800"]);
+
+    categories[0].isActive = true;
+    view.unmount();
+    render(await HomePage());
+    expect(screen.getByRole("heading", { name: "Tortas" })).toBeInTheDocument();
+    expect(productsIn("Tortas")).toEqual([
+      "Chocotorta$ 35.000",
+      "Budín de limónNo disponible$ 850",
+    ]);
+  });
+
   it("keeps the mark and the price next to a very long name", async () => {
     const longName =
       "TEST - Torta de chocolate con dulce de leche, merengue italiano y frutos rojos";
     mocks.findProducts.mockResolvedValue([
-      { id: "p4", name: longName, priceCents: 900000, isActive: false },
+      {
+        id: "p4",
+        name: longName,
+        priceCents: 900000,
+        isActive: false,
+        presentations: [],
+      },
     ]);
     render(await HomePage());
 
