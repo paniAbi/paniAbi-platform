@@ -17,10 +17,12 @@ export function ProductEdit({
   product,
   categories,
   currentCategoryId,
+  onProductMoved,
 }: {
   product: Pick<ProductListItem, "id" | "name" | "priceCents"> & Partial<Pick<ProductListItem, "isActive">>;
   categories?: CategoryListItem[];
   currentCategoryId?: string | null;
+  onProductMoved?: (categoryId: string | null) => void;
 }) {
   const defaults = useMemo(() => ({ name: product.name, pricePesos: product.priceCents / 100, ...(categories && { categoryId: currentCategoryId ?? null, isActive: product.isActive ?? true }) }), [product.name, product.priceCents, product.isActive, currentCategoryId, categories]);
   const [open, setOpen] = useState(false);
@@ -80,7 +82,10 @@ export function ProductEdit({
       return;
     }
     setMessage(result.success ? "Producto actualizado." : result.message);
-    if (result.success) setOpen(false);
+    if (result.success) {
+      if (currentCategoryId !== undefined && values.categoryId !== undefined && values.categoryId !== currentCategoryId) onProductMoved?.(values.categoryId);
+      setOpen(false);
+    }
   }
 
   async function onSubmit(values: ProductFormValues) {

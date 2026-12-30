@@ -33,6 +33,7 @@ export function ProductWorkspace({
     null,
   );
   const [isAddingProduct, setIsAddingProduct] = useState(false);
+  const [moveNotice, setMoveNotice] = useState<{ categoryId: string | null; categoryName: string } | null>(null);
   const selectedCategory = categories.find(
     (category) => category.id === selectedCategoryId,
   );
@@ -40,6 +41,7 @@ export function ProductWorkspace({
   const products = selectedCategory?.products ?? uncategorizedProducts;
 
   function selectCategory(categoryId: string | null) {
+    setMoveNotice(null);
     setSelectedCategoryId(categoryId);
     setIsAddingProduct(false);
   }
@@ -115,10 +117,19 @@ export function ProductWorkspace({
           </Card>
         )}
 
+        {moveNotice && (
+          <div role="status" className="border-line mb-4 flex flex-wrap items-center gap-3 rounded-md border p-4">
+            <p>Producto guardado. Ahora está en {moveNotice.categoryName}.</p>
+            <Button type="button" variant="outline" onClick={() => selectCategory(moveNotice.categoryId)}>
+              Ir a {moveNotice.categoryName}
+            </Button>
+          </div>
+        )}
         <ProductList
           products={products}
           categories={categories}
           currentCategoryId={selectedCategoryId}
+          onProductMoved={(categoryId) => setMoveNotice({ categoryId, categoryName: categories.find((category) => category.id === categoryId)?.name ?? "Sin categoría" })}
         />
       </div>
     </section>

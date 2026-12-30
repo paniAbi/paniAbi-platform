@@ -21,12 +21,14 @@ type ProductListProps = {
   products: ProductListItem[];
   categories?: CategoryListItem[];
   currentCategoryId?: string | null;
+  onProductMoved?: (categoryId: string | null) => void;
 };
 
 export function ProductList({
   products,
   categories,
   currentCategoryId,
+  onProductMoved,
 }: ProductListProps) {
   if (products.length === 0) {
     return (
@@ -62,7 +64,7 @@ export function ProductList({
                 {!product.isActive && <UnavailableMark />}
                 {categories && currentCategoryId !== undefined && (
                   <>
-                    <ProductEdit product={product} categories={categories} currentCategoryId={currentCategoryId} />
+                    <ProductEdit product={product} categories={categories} currentCategoryId={currentCategoryId} onProductMoved={onProductMoved} />
                     <PresentationList
                       productId={product.id}
                       presentations={product.presentations ?? []}
