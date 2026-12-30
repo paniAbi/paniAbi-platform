@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   findMany: vi.fn(),
   update: vi.fn(),
+  findCategory: vi.fn(),
   revalidatePath: vi.fn(),
 }));
 
@@ -14,7 +15,7 @@ vi.mock("@/lib/auth/session", () => ({
   getCurrentUser: mocks.getCurrentUser,
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { product: { create: mocks.create, findMany: mocks.findMany, update: mocks.update } },
+  prisma: { product: { create: mocks.create, findMany: mocks.findMany, update: mocks.update }, category: { findUnique: mocks.findCategory } },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 
@@ -124,6 +125,17 @@ describe("updateProduct", () => {
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
   });
 
+  it("saves category and availability together with name and price", async () => {
+    await expect(updateProduct("product-1", { name: "Budín", pricePesos: 800, categoryId: null, isActive: false })).resolves.toEqual({ success: true });
+    expect(mocks.update).toHaveBeenCalledOnce();
+    expect(mocks.update).toHaveBeenCalledWith({ where: { id: "product-1" }, data: { name: "Budín", normalizedName: "budin", priceCents: 80000, categoryId: null, isActive: false } });
+  });
+  it("does not change any product data if the selected category no longer exists", async () => {
+    mocks.findCategory.mockResolvedValue(null);
+    const result = await updateProduct("product-1", { name: "Budín", pricePesos: 900, categoryId: "c123456789012345678901234", isActive: false });
+    expect(result.success).toBe(false);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
   it("does not save if the user is not signed in", async () => {
     mocks.getCurrentUser.mockResolvedValue(null);
     expect((await updateProduct("product-1", { name: "Budín", pricePesos: 800 })).success).toBe(false);

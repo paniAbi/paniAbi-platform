@@ -8,6 +8,31 @@ vi.mock("@/app/admin/productos/actions", () => ({ updateProduct }));
 describe("ProductEdit warnings", () => {
   beforeEach(() => { updateProduct.mockReset(); });
 
+  it("opens all product details together and saves them in one action", async () => {
+    updateProduct.mockResolvedValue({ success: true });
+    render(<ProductEdit product={{ id: "p1", name: "Torta", priceCents: 700000, isActive: true }} categories={[{ id: "c123456789012345678901234", name: "Budines" }]} currentCategoryId={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Editar Torta" }));
+    expect(screen.getByLabelText("Categoría")).toHaveValue("");
+    expect(screen.getByLabelText("Disponibilidad")).toHaveValue("available");
+    fireEvent.change(screen.getByLabelText("Nombre del producto"), { target: { value: "Torta nueva" } });
+    fireEvent.change(screen.getByLabelText("Categoría"), { target: { value: "c123456789012345678901234" } });
+    fireEvent.change(screen.getByLabelText("Disponibilidad"), { target: { value: "unavailable" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(await screen.findByText("Producto actualizado.")).toBeInTheDocument();
+    expect(updateProduct).toHaveBeenCalledOnce();
+    expect(updateProduct).toHaveBeenCalledWith("p1", { name: "Torta nueva", pricePesos: 7000, categoryId: "c123456789012345678901234", isActive: false });
+  });
+  it("warns before saving a move to an inactive category", async () => {
+    updateProduct.mockResolvedValue({ success: true });
+    render(<ProductEdit product={{ id: "p1", name: "Torta", priceCents: 700000, isActive: true }} categories={[{ id: "c123456789012345678901234", name: "Temporada", isActive: false }]} currentCategoryId={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Editar Torta" }));
+    fireEvent.change(screen.getByLabelText("Categoría"), { target: { value: "c123456789012345678901234" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(await screen.findByText(/Esta categoría está desactivada/)).toBeInTheDocument();
+    expect(updateProduct).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar y guardar" }));
+    expect(await screen.findByText("Producto actualizado.")).toBeInTheDocument();
+  });
   it("shows a duplicate warning by the name and keeps the edits", async () => {
     const message = "Ya hay un producto con ese nombre en Budines. Elegí otro nombre o buscá el que ya cargaste.";
     updateProduct.mockResolvedValue({ success: false, field: "name", message });

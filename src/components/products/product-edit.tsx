@@ -1,29 +1,35 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { updateProduct } from "@/app/admin/productos/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { productFormSchema, type ProductFormValues } from "@/lib/product-schema";
 import type { ProductListItem } from "@/components/products/product-list";
+import type { CategoryListItem } from "@/components/products/category-list";
 import { formatPesos } from "@/lib/format-money";
 
 export function ProductEdit({
   product,
+  categories,
+  currentCategoryId,
 }: {
-  product: Pick<ProductListItem, "id" | "name" | "priceCents">;
+  product: Pick<ProductListItem, "id" | "name" | "priceCents"> & Partial<Pick<ProductListItem, "isActive">>;
+  categories?: CategoryListItem[];
+  currentCategoryId?: string | null;
 }) {
+  const defaults = useMemo(() => ({ name: product.name, pricePesos: product.priceCents / 100, ...(categories && { categoryId: currentCategoryId ?? null, isActive: product.isActive ?? true }) }), [product.name, product.priceCents, product.isActive, currentCategoryId, categories]);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [pendingValues, setPendingValues] = useState<ProductFormValues | null>(null);
   const [saving, setSaving] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
-  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting, isDirty } } = useForm<ProductFormValues>({
+  const { control, register, handleSubmit, reset, setError, formState: { errors, isSubmitting, isDirty } } = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
-    defaultValues: { name: product.name, pricePesos: product.priceCents / 100 },
+    defaultValues: defaults,
   });
 
   useEffect(() => {
@@ -42,7 +48,7 @@ export function ProductEdit({
         event.stopPropagation();
         return;
       }
-      reset({ name: product.name, pricePesos: product.priceCents / 100 });
+      reset(defaults);
       setPendingValues(null);
       setOpen(false);
     }
@@ -52,7 +58,7 @@ export function ProductEdit({
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", guardNavigation, true);
     };
-  }, [open, isDirty, product.name, product.priceCents, reset]);
+  }, [open, isDirty, defaults, reset]);
 
   async function save(values: ProductFormValues) {
     setMessage("");
@@ -77,7 +83,8 @@ export function ProductEdit({
   }
 
   async function onSubmit(values: ProductFormValues) {
-    if (Math.round(values.pricePesos * 100) !== product.priceCents) {
+    const inactiveCategory = values.categoryId !== currentCategoryId && categories?.find((category) => category.id === values.categoryId)?.isActive === false;
+    if (Math.round(values.pricePesos * 100) !== product.priceCents || inactiveCategory) {
       setPendingValues(values);
       return;
     }
@@ -86,18 +93,20 @@ export function ProductEdit({
 
   function cancelEdit() {
     if (isDirty && !window.confirm("Tenés cambios sin guardar. ¿Querés descartarlos?")) return;
-    reset({ name: product.name, pricePesos: product.priceCents / 100 });
+    reset(defaults);
     setPendingValues(null);
     setOpen(false);
   }
 
   const nameId = `edit-name-${product.id}`;
   const priceId = `edit-price-${product.id}`;
+  const categoryId = `edit-category-${product.id}`;
+  const availabilityId = `edit-availability-${product.id}`;
   return (
     <div className="mt-3" ref={editorRef}>
       <Button type="button" size="sm" variant="outline" data-edit-product aria-label={`Editar ${product.name}`} onClick={() => {
         if (open) { cancelEdit(); return; }
-        if (!open) reset({ name: product.name, pricePesos: product.priceCents / 100 });
+        if (!open) reset(defaults);
         setOpen(!open);
       }}>Editar</Button>
       {open && (
@@ -113,14 +122,34 @@ export function ProductEdit({
             <Input id={priceId} type="number" min="0.01" step="0.01" aria-invalid={Boolean(errors.pricePesos)} aria-describedby={errors.pricePesos ? `${priceId}-error` : undefined} {...register("pricePesos", { valueAsNumber: true })} />
             {errors.pricePesos && <p id={`${priceId}-error`} aria-live="polite" className="text-destructive text-sm">{errors.pricePesos.message}</p>}
           </div>
+          {categories && (
+            <>
+              <div>
+                <Label htmlFor={categoryId}>Categoría</Label>
+                <select id={categoryId} {...register("categoryId", { setValueAs: (value) => value || null })} className="border-line-divider text-ink h-10 w-full rounded-lg border bg-white px-2">
+                  <option value="">Sin categoría</option>
+                  {categories.map((category) => <option key={category.id} value={category.id}>{category.name}{category.isActive === false ? " (Desactivada)" : ""}</option>)}
+                </select>
+              </div>
+              <div>
+                <Label htmlFor={availabilityId}>Disponibilidad</Label>
+                <Controller control={control} name="isActive" render={({ field }) => (
+                  <select id={availabilityId} name={field.name} ref={field.ref} onBlur={field.onBlur} value={field.value === false ? "unavailable" : "available"} onChange={(event) => field.onChange(event.target.value === "available")} className="border-line-divider text-ink h-10 w-full rounded-lg border bg-white px-2">
+                    <option value="available">Disponible</option>
+                    <option value="unavailable">No disponible</option>
+                  </select>
+                )} />
+              </div>
+            </>
+          )}
           <Button type="submit" size="sm" disabled={isSubmitting}>Guardar cambios</Button>
           <Button type="button" size="sm" variant="outline" onClick={cancelEdit}>Cancelar edición</Button>
           </fieldset>
           {pendingValues && (
             <div role="group" aria-label="Confirmar precio" className="space-y-2">
-              <p>Precio anterior: {formatPesos(product.priceCents)}</p>
-              <p>Precio nuevo: {formatPesos(Math.round(pendingValues.pricePesos * 100))}</p>
-              <Button type="button" size="sm" disabled={saving} onClick={() => void save(pendingValues)}>Confirmar cambio de precio</Button>
+              {Math.round(pendingValues.pricePesos * 100) !== product.priceCents && <><p>Precio anterior: {formatPesos(product.priceCents)}</p><p>Precio nuevo: {formatPesos(Math.round(pendingValues.pricePesos * 100))}</p></>}
+              {pendingValues.categoryId !== currentCategoryId && categories?.find((category) => category.id === pendingValues.categoryId)?.isActive === false && <p>Esta categoría está desactivada. El producto no se verá en la página pública mientras permanezca en ella. El cambio de categoría no modifica la disponibilidad que elijas.</p>}
+              <Button type="button" size="sm" disabled={saving} onClick={() => void save(pendingValues)}>{Math.round(pendingValues.pricePesos * 100) !== product.priceCents ? "Confirmar cambio de precio" : "Confirmar y guardar"}</Button>
               <Button type="button" size="sm" variant="outline" disabled={saving} onClick={() => setPendingValues(null)}>Seguir editando</Button>
             </div>
           )}

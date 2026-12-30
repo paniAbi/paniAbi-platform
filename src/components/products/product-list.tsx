@@ -1,7 +1,5 @@
 import { PackageOpen } from "lucide-react";
 import type { CategoryListItem } from "@/components/products/category-list";
-import { ProductAvailability } from "@/components/products/product-availability";
-import { ProductCategoryChange } from "@/components/products/product-category-change";
 import { ProductEdit } from "@/components/products/product-edit";
 import {
   PresentationList,
@@ -64,16 +62,7 @@ export function ProductList({
                 {!product.isActive && <UnavailableMark />}
                 {categories && currentCategoryId !== undefined && (
                   <>
-                    <ProductAvailability
-                      productId={product.id}
-                      isActive={product.isActive}
-                    />
-                    <ProductCategoryChange
-                      productId={product.id}
-                      currentCategoryId={currentCategoryId}
-                      categories={categories}
-                    />
-                    <ProductEdit product={product} />
+                    <ProductEdit product={product} categories={categories} currentCategoryId={currentCategoryId} />
                     <PresentationList
                       productId={product.id}
                       presentations={product.presentations ?? []}

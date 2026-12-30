@@ -9,6 +9,7 @@ export const productFormSchema = z.object({
     .number({ error: "Escribí el precio del producto." })
     .min(0.01, "El precio tiene que ser de al menos un centavo."),
   categoryId: z.string().cuid().nullable().optional(),
+  isActive: z.boolean().optional(),
 });
 
 export type ProductFormValues = z.infer<typeof productFormSchema>;
