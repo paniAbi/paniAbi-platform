@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Dialog } from "@base-ui/react/dialog";
 import { Controller, useForm } from "react-hook-form";
 import { updateProduct } from "@/app/admin/productos/actions";
 import { Button } from "@/components/ui/button";
@@ -146,12 +147,25 @@ export function ProductEdit({
           <Button type="button" size="sm" variant="outline" onClick={cancelEdit}>Cancelar edición</Button>
           </fieldset>
           {pendingValues && (
-            <div role="group" aria-label="Confirmar precio" className="space-y-2">
-              {Math.round(pendingValues.pricePesos * 100) !== product.priceCents && <><p>Precio anterior: {formatPesos(product.priceCents)}</p><p>Precio nuevo: {formatPesos(Math.round(pendingValues.pricePesos * 100))}</p></>}
-              {pendingValues.categoryId !== currentCategoryId && categories?.find((category) => category.id === pendingValues.categoryId)?.isActive === false && <p>Esta categoría está desactivada. El producto no se verá en la página pública mientras permanezca en ella. El cambio de categoría no modifica la disponibilidad que elijas.</p>}
-              <Button type="button" size="sm" disabled={saving} onClick={() => void save(pendingValues)}>{Math.round(pendingValues.pricePesos * 100) !== product.priceCents ? "Confirmar cambio de precio" : "Confirmar y guardar"}</Button>
-              <Button type="button" size="sm" variant="outline" disabled={saving} onClick={() => setPendingValues(null)}>Seguir editando</Button>
-            </div>
+            <Dialog.Root open onOpenChange={(isOpen) => { if (!isOpen && !saving) setPendingValues(null); }}>
+              <Dialog.Portal>
+                <Dialog.Backdrop className="bg-ink/50 fixed inset-0 z-50" />
+                <Dialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
+                  <Dialog.Popup className="border-line text-ink shadow-card max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-lg border bg-white p-5">
+                    <Dialog.Title className="text-lg font-semibold">Confirmar cambios</Dialog.Title>
+                    <Dialog.Description className="mt-2">Revisá los cambios antes de guardar.</Dialog.Description>
+                    <div className="mt-4 space-y-2">
+                      {Math.round(pendingValues.pricePesos * 100) !== product.priceCents && <><p>Precio anterior: {formatPesos(product.priceCents)}</p><p>Precio nuevo: {formatPesos(Math.round(pendingValues.pricePesos * 100))}</p></>}
+                      {pendingValues.categoryId !== currentCategoryId && categories?.find((category) => category.id === pendingValues.categoryId)?.isActive === false && <p>Esta categoría está desactivada. El producto no se verá en la página pública mientras permanezca en ella. El cambio de categoría no modifica la disponibilidad que elijas.</p>}
+                    </div>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <Button type="button" size="sm" disabled={saving} onClick={() => void save(pendingValues)}>Confirmar y guardar</Button>
+                      <Button type="button" size="sm" variant="outline" disabled={saving} onClick={() => setPendingValues(null)}>Seguir editando</Button>
+                    </div>
+                  </Dialog.Popup>
+                </Dialog.Viewport>
+              </Dialog.Portal>
+            </Dialog.Root>
           )}
         </form>
       )}
